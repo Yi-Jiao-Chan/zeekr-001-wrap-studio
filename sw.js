@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zeekr001-wrap-studio-v2';
+const CACHE_NAME = 'zeekr001-wrap-studio-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -7,7 +7,6 @@ const PRECACHE_URLS = [
   './vendor/three/controls/OrbitControls.js',
   './vendor/three/loaders/GLTFLoader.js',
   './vendor/three/utils/BufferGeometryUtils.js',
-  './assets/zeekr001_2025.glb',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -32,7 +31,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   const isHtml = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
 
-  // HTML 走网络优先，确保修复版随时生效，无网时自动回退离线缓存
+  // HTML 网络优先，确保更新及时生效，断网时自动回退离线缓存
   if (isHtml) {
     event.respondWith(
       fetch(event.request)
@@ -48,7 +47,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 重型静态资源（3D 模型 / Three.js / 图标）走缓存优先，地库离线秒开
+  // 3D 模型 / Three.js / 图标按需缓存优先（首次加载后自动缓存，避免与主线程重复下载）
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
