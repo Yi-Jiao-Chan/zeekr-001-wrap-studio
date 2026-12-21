@@ -1,0 +1,25 @@
+{
+  "name": "2025款极氪001 · 3D改色工作室",
+  "short_name": "极氪001改色",
+  "description": "2025款极氪001 1:1 3D 改色膜预览、局部贴黑、单芒星轮毂贴黑与8大实拍光效",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1016",
+  "theme_color": "#0d1016",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

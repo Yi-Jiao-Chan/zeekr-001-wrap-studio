@@ -1,0 +1,3930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="极氪001改色" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0e1118" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<title>2025款极氪001 · 360° 3D 改色工作室</title>
+<style>
+  :root {
+    --ui-bg: #111318;
+    --ui-surface: #181b22;
+    --ui-surface-2: #20242e;
+    --ui-border: rgba(255, 255, 255, 0.09);
+    --ui-text: #f3f5f8;
+    --ui-muted: #98a2b3;
+    --ui-accent: #f59e0b;
+    --ui-accent-soft: rgba(245, 158, 11, 0.16);
+    --ui-radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif);
+    color: var(--foreground, #f3f5f8);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 3D Viewport */
+  .stage-card {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    border-radius: var(--radius, 14px);
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #232836 0%, #0d0f14 100%);
+    border: 1px solid var(--ui-border);
+    user-select: none;
+    touch-action: none;
+  }
+
+  @media (min-width: 960px) {
+    .stage-card {
+      height: 520px;
+    }
+  }
+
+  #viewport {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #viewport:active {
+    cursor: grabbing;
+  }
+
+  .hud-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .hud-badge {
+    pointer-events: auto;
+    background: rgba(15, 18, 24, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 8px 12px;
+    color: #f3f5f8;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 65%;
+  }
+
+  .hud-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.45);
+    flex-shrink: 0;
+    box-shadow: inset 0 2px 5px rgba(255,255,255,0.35), 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  .hud-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-sub {
+    font-size: 11px;
+    color: #a6b0c3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-actions {
+    pointer-events: auto;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .hud-btn {
+    background: rgba(15, 18, 24, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #edf1f7;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hud-btn:hover {
+    background: rgba(32, 37, 48, 0.92);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .hud-btn.active {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #111318;
+    font-weight: 700;
+  }
+
+  .hud-bottom {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .pill-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(15, 18, 24, 0.80);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 10px;
+    padding: 3px 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .pill-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    padding: 0 5px 0 4px;
+    border-right: 1px solid rgba(255,255,255,0.12);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+
+  .pill-btn {
+    background: transparent;
+    border: none;
+    color: #d0d7e3;
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 3.5px 7px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .pill-btn:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .pill-btn.active {
+    background: #f59e0b;
+    color: #111318;
+    font-weight: 600;
+  }
+
+  .drag-hint {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10.5px;
+    color: rgba(248, 250, 252, 0.92);
+    background: rgba(15, 18, 26, 0.66);
+    backdrop-filter: blur(8px);
+    padding: 3px 11px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 4;
+    white-space: nowrap;
+    transition: opacity 0.4s ease;
+  }
+
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(13, 15, 20, 0.92);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #e2e8f0;
+    font-size: 13px;
+    z-index: 20;
+    transition: opacity 0.35s ease;
+  }
+  .loading-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2.5px solid rgba(255,255,255,0.15);
+    border-top-color: #f59e0b;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Control Panel */
+  .panel-card {
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    border-radius: var(--radius, 14px);
+    border: 1px solid var(--ui-border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tabs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--ui-border);
+    padding-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tab-list {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-muted);
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .tab-btn:hover {
+    color: #fff;
+    border-color: rgba(255,255,255,0.2);
+  }
+  .tab-btn.active {
+    background: var(--ui-accent-soft);
+    border-color: var(--ui-accent);
+    color: #fcd34d;
+    font-weight: 600;
+  }
+
+  .tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tab-panel.active {
+    display: flex;
+  }
+
+  /* Filter & Search Row */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 180px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    color: #fff;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--ui-accent);
+  }
+  .search-input::placeholder {
+    color: #6b7280;
+  }
+
+  .select-control {
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    color: #e5e7eb;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .cat-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .cat-chip {
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    color: #b7c0d1;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cat-chip:hover {
+    color: #fff;
+    border-color: rgba(255,255,255,0.25);
+  }
+  .cat-chip.active {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #111318;
+    font-weight: 600;
+  }
+
+  /* Color Swatch Grid */
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .color-grid::-webkit-scrollbar {
+    width: 6px;
+  }
+  .color-grid::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.16);
+    border-radius: 999px;
+  }
+
+  .swatch-item {
+    background: var(--ui-surface);
+    border: 1.5px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    text-align: left;
+  }
+  .swatch-item:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255,255,255,0.28);
+    background: var(--ui-surface-2);
+  }
+  .swatch-item.active {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.12);
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45);
+  }
+
+  .swatch-chip {
+    width: 100%;
+    height: 36px;
+    border-radius: 7px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+
+  .swatch-chip.finish-gloss::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.08) 38%, rgba(0,0,0,0.2) 100%);
+  }
+  .swatch-chip.finish-metallic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.05) 42%, rgba(255,255,255,0.25) 68%, rgba(0,0,0,0.28) 100%);
+  }
+  .swatch-chip.finish-satin::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.02) 55%, rgba(0,0,0,0.22) 100%);
+  }
+  .swatch-chip.finish-matte::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.12) 100%);
+  }
+  .swatch-chip.finish-ceramic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.04) 45%, rgba(0,0,0,0.12) 100%);
+  }
+  .swatch-chip.finish-iridescent::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(255,255,255,0.45) 0%, rgba(168,85,247,0.35) 35%, rgba(56,189,248,0.35) 68%, rgba(250,204,21,0.35) 100%);
+  }
+  .swatch-chip.finish-carbon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 2px, transparent 2px, transparent 5px);
+  }
+
+  .swatch-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f3f5f8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .swatch-meta {
+    font-size: 10px;
+    color: #98a2b3;
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  /* Custom Color Bar */
+  .custom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .custom-bar input[type="color"] {
+    width: 32px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  /* Blackout Section */
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .preset-btn {
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    color: #e2e8f0;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-btn:hover {
+    border-color: rgba(255,255,255,0.3);
+    background: var(--ui-surface-2);
+  }
+  .preset-btn.highlight {
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+  }
+
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  .toggle-card {
+    background: var(--ui-surface);
+    border: 1.5px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .toggle-card:hover {
+    border-color: rgba(255,255,255,0.24);
+  }
+  .toggle-card.active {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.11);
+  }
+
+  .toggle-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #f1f5f9;
+  }
+  .toggle-sub {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  .switch-pill {
+    width: 34px;
+    height: 19px;
+    border-radius: 999px;
+    background: #334155;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.18s ease;
+  }
+  .switch-pill::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s ease;
+  }
+  .toggle-card.active .switch-pill {
+    background: #f59e0b;
+  }
+  .toggle-card.active .switch-pill::after {
+    transform: translateX(15px);
+  }
+
+  .sub-options-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .sub-box {
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .caliper-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .caliper-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.22);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .caliper-dot:hover { transform: scale(1.1); }
+  .caliper-dot.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #f59e0b;
+  }
+
+  /* Saved Plans */
+  .saved-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+
+  .saved-card {
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .saved-card:hover {
+    border-color: #f59e0b;
+  }
+
+  .saved-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .saved-del {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 5px;
+  }
+  .saved-del:hover { color: #f87171; }
+
+  .empty-tip {
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 18px;
+    text-align: center;
+    background: var(--ui-surface);
+    border-radius: 10px;
+    border: 1px dashed var(--ui-border);
+  }
+
+  /* Standalone / Web Host Baseline */
+  body {
+    background: #0d1016;
+    padding: 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sheet-handle-bar {
+    display: none;
+  }
+
+  .ios-install-tip {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .ios-install-tip.show {
+    display: flex;
+  }
+  .ios-tip-close {
+    background: transparent;
+    border: none;
+    color: #fde68a;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 960px) {
+    .stage-card {
+      height: 560px;
+    }
+  }
+
+  /* iPhone / Mobile Fullscreen App Layout */
+  @media (max-width: 768px) {
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      padding: 0;
+      margin: 0;
+      background: #0d1016;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      height: 100dvh;
+      height: -webkit-fill-available;
+      max-width: 100%;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .stage-card {
+      flex: 1 1 54%;
+      min-height: 36dvh;
+      height: auto;
+      border-radius: 0;
+      border: none;
+    }
+
+    .hud-top {
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
+      left: 10px;
+      right: 10px;
+      gap: 6px;
+    }
+
+    .hud-badge {
+      padding: 6px 9px;
+      gap: 7px;
+      max-width: 55%;
+      border-radius: 10px;
+    }
+
+    .hud-swatch {
+      width: 20px;
+      height: 20px;
+    }
+
+    .hud-title {
+      font-size: 12px;
+    }
+
+    .hud-sub {
+      font-size: 10px;
+    }
+
+    .hud-actions {
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .hud-btn {
+      padding: 6px 8px;
+      font-size: 11px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .mobile-hide {
+      display: none !important;
+    }
+
+    .drag-hint {
+      top: calc(env(safe-area-inset-top, 0px) + 56px);
+      font-size: 10px;
+      padding: 2.5px 9px;
+    }
+
+    .hud-bottom {
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      gap: 5px;
+      align-items: stretch;
+    }
+
+    .pill-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      justify-content: flex-start;
+      padding: 3px 4px;
+      border-radius: 9px;
+    }
+    .pill-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-card {
+      flex: 0 0 46dvh;
+      border-radius: 18px 18px 0 0;
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #13161e;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+      transition: flex-basis 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .panel-card.collapsed {
+      flex: 0 0 calc(42px + env(safe-area-inset-bottom, 0px));
+    }
+    .panel-card.collapsed .tabs-header,
+    .panel-card.collapsed .tab-panel,
+    .panel-card.collapsed .ios-install-tip {
+      display: none !important;
+    }
+
+    .sheet-handle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 0 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .sheet-pill {
+      width: 34px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.26);
+    }
+    .sheet-hint-text {
+      font-size: 10.5px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .tabs-header {
+      margin-bottom: 7px;
+      padding-bottom: 7px;
+      flex-shrink: 0;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tabs-header::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-list {
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 5px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #btnResetAll {
+      padding: 4px 8px !important;
+      font-size: 11px !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tab-panel.active {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+
+    .color-grid {
+      max-height: none;
+      overflow: visible;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding-right: 0;
+    }
+
+    .swatch-item {
+      padding: 6px;
+    }
+    .swatch-chip {
+      height: 30px;
+    }
+    .swatch-name {
+      font-size: 11px;
+    }
+
+    .cat-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+    }
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .cat-chip {
+      flex-shrink: 0;
+    }
+
+    .toggle-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .toggle-card {
+      padding: 8px 9px;
+    }
+
+    .sub-options-row {
+      grid-template-columns: 1fr;
+    }
+
+    .custom-bar {
+      font-size: 11px;
+      padding: 8px 9px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 3D Interactive Stage -->
+  <div class="stage-card" id="stageCard">
+    <div id="viewport"></div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <div id="loadingText">正在加载 2025款极氪001 原厂 1:1 3D 车模与 21寸双芒星轮毂...</div>
+    </div>
+
+    <div class="hud-top">
+      <div class="hud-badge">
+        <div class="hud-swatch" id="hudSwatch"></div>
+        <div style="min-width:0;">
+          <div class="hud-title" id="hudTitle">2025款 极氪001 · 晨雾米（原车底色）</div>
+          <div class="hud-sub" id="hudSub">原厂漆面 · 21寸双芒星轮毂 · 贴黑部位: 0</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="hud-btn" id="btnCompare" title="一键切换对比原车晨雾米效果">对比原车</button>
+        <button class="hud-btn active" id="btnAutoRotate">旋转</button>
+        <button class="hud-btn" id="btnSavePlan">收藏</button>
+        <label class="hud-btn mobile-hide" title="支持导入自有 1:1 极氪001 .glb/.gltf 3D车模" style="cursor:pointer;">
+          导入GLB
+          <input type="file" id="glbInput" accept=".glb,.gltf" style="display:none;" />
+        </label>
+      </div>
+    </div>
+
+    <div class="drag-hint" id="dragHint">鼠标/手指拖拽 360° 旋转 · 滚轮/双指缩放</div>
+
+    <div class="hud-bottom">
+      <div class="pill-bar" id="cameraBar">
+        <span class="pill-label">视角</span>
+        <button class="pill-btn active" data-cam="front45">前45°</button>
+        <button class="pill-btn" data-cam="front">正前</button>
+        <button class="pill-btn" data-cam="side">正侧</button>
+        <button class="pill-btn" data-cam="rear45">后45°</button>
+        <button class="pill-btn" data-cam="rear">正后</button>
+        <button class="pill-btn" data-cam="wheel">轮毂卡钳</button>
+        <button class="pill-btn" data-cam="top">俯视黑顶</button>
+      </div>
+
+      <div class="pill-bar" id="envBar">
+        <span class="pill-label">光效</span>
+        <button class="pill-btn active" data-env="showroom">官图白棚</button>
+        <button class="pill-btn" data-env="daylight">晴天阳光</button>
+        <button class="pill-btn" data-env="overcast">阴天室外</button>
+        <button class="pill-btn" data-env="sunset">傍晚日落</button>
+        <button class="pill-btn" data-env="garage">地库日光灯</button>
+        <button class="pill-btn" data-env="indoorWarm">室内白炽灯</button>
+        <button class="pill-btn" data-env="nightWarm">夜晚路灯</button>
+        <button class="pill-btn" data-env="studio">暗调展厅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customization Control Panel (Bottom Sheet on iOS/Mobile) -->
+  <div class="panel-card" id="panelCard">
+    <div class="sheet-handle-bar" id="sheetToggle" role="button" aria-label="收起或展开改色面板">
+      <div class="sheet-pill"></div>
+      <span class="sheet-hint-text" id="sheetToggleText">收起面板 · 全屏看车</span>
+    </div>
+    <div class="ios-install-tip" id="iosInstallTip">
+      <span>📲 <b>装到 iPhone 桌面：</b>点 Safari 底部「分享」→「添加到主屏幕」，即可全屏离线像 App 一样使用</span>
+      <button class="ios-tip-close" id="btnDismissIosTip" aria-label="关闭提示">×</button>
+    </div>
+    <div class="tabs-header">
+      <div class="tab-list">
+        <button class="tab-btn active" data-tab="colors">改色膜色库 (<span id="colorCount">215</span>)</button>
+        <button class="tab-btn" data-tab="blackout">部分贴黑 & 轮毂 (<span id="blackCount">0</span>)</button>
+        <button class="tab-btn" data-tab="saved">方案对比 (<span id="savedCount">0</span>)</button>
+      </div>
+      <button class="preset-btn" id="btnResetAll" style="padding:5px 10px;font-size:12px;">还原原车</button>
+    </div>
+
+    <!-- Tab 1: Wrap Colors -->
+    <div class="tab-panel active" id="tab-colors">
+      <div class="filter-row">
+        <input class="search-input" id="colorSearch" type="text" placeholder="搜索颜色名/品牌风格，如：丁香紫、雾霾灰紫、枫叶黄、液态金属银、纳多灰..." />
+        <select class="select-control" id="finishFilter">
+          <option value="all">全部膜面质感</option>
+          <option value="gloss">亮光 / PET 烤漆</option>
+          <option value="metallic">超亮 / 液态金属</option>
+          <option value="satin">电光 / 缎面金属</option>
+          <option value="matte">哑光 / 磨砂战斗</option>
+          <option value="ceramic">高亮陶瓷</option>
+          <option value="iridescent">变色龙 / 魅影 / 镭射</option>
+          <option value="carbon">碳纤维</option>
+        </select>
+      </div>
+
+      <div class="cat-bar" id="catBar"></div>
+
+      <div class="color-grid" id="colorGrid"></div>
+
+      <div class="custom-bar">
+        <span style="color:#cbd5e1;font-weight:600;">自定义调色：</span>
+        <input type="color" id="customColorPicker" value="#c8bfae" />
+        <select class="select-control" id="customFinishSelect">
+          <option value="gloss">亮光 PET</option>
+          <option value="metallic" selected>液态金属</option>
+          <option value="satin">电光缎面</option>
+          <option value="matte">哑光磨砂</option>
+          <option value="ceramic">高亮陶瓷</option>
+          <option value="iridescent">幻彩变色龙</option>
+        </select>
+        <button class="preset-btn highlight" id="btnApplyCustom">应用自定义色</button>
+        <span style="color:#94a3b8;margin-left:auto;font-size:11px;">色库覆盖 AX / CYS / 漫彩 / 秃鹰 / 3M / 艾利 等主流热门色号</span>
+      </div>
+    </div>
+
+    <!-- Tab 2: Partial Blackout & Wheels -->
+    <div class="tab-panel" id="tab-blackout">
+      <div>
+        <div class="section-title">
+          <span>一键贴黑搭配套餐</span>
+          <span style="color:#94a3b8;font-weight:400;">可先选套餐再逐项微调</span>
+        </div>
+        <div class="preset-row">
+          <button class="preset-btn" data-black-preset="none">全车同色（无额外贴黑）</button>
+          <button class="preset-btn highlight" data-black-preset="bottomRing">最底一圈贴黑（前唇+底侧裙+后包角）</button>
+          <button class="preset-btn" data-black-preset="blacktop">热门黑顶双拼</button>
+          <button class="preset-btn" data-black-preset="blacktopBottom">黑顶 + 最底一圈</button>
+          <button class="preset-btn" data-black-preset="sport">运动黑化套件</button>
+          <button class="preset-btn" data-black-preset="knight">全车黑武士满配</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title"><span>独立部位贴黑开关（点击切换）</span></div>
+        <div class="toggle-grid" id="blackoutGrid"></div>
+      </div>
+
+      <div class="sub-options-row">
+        <div class="sub-box">
+          <div class="section-title"><span>贴黑膜面质感</span></div>
+          <div class="preset-row" id="blackFinishRow">
+            <button class="preset-btn highlight" data-bf="gloss">钢琴亮黑</button>
+            <button class="preset-btn" data-bf="matte">哑光黑</button>
+            <button class="preset-btn" data-bf="carbon">斜纹碳纤黑</button>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <div class="section-title"><span>21寸双芒星轮毂配色</span></div>
+          <div class="preset-row" id="wheelStyleRow">
+            <button class="preset-btn highlight" data-wheel="stock">原厂双色切削</button>
+            <button class="preset-btn" data-wheel="starBlack">单芒星局部贴黑</button>
+            <button class="preset-btn" data-wheel="gunmetal">熏黑枪灰</button>
+            <button class="preset-btn" data-wheel="black">全黑武士</button>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <div class="section-title"><span>尾灯熏黑膜 & 双活塞卡钳色</span></div>
+          <div class="preset-row" id="taillightRow" style="margin-bottom:8px;">
+            <button class="preset-btn highlight" data-tl="stock">原厂透亮红</button>
+            <button class="preset-btn" data-tl="light">浅熏黑</button>
+            <button class="preset-btn" data-tl="dark">深熏黑</button>
+          </div>
+          <div class="caliper-dots" id="caliperDots"></div>
+        </div>
+
+        <div class="sub-box">
+          <div class="section-title"><span>中国新能源绿牌号码</span></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="search-input" id="plateInput" type="text" value="浙A·D00188" maxlength="10" style="min-width:0;padding:6px 10px;font-size:12px;font-weight:600;letter-spacing:0.5px;" />
+            <button class="preset-btn highlight" id="btnApplyPlate" style="padding:6px 10px;white-space:nowrap;">更新绿牌</button>
+          </div>
+          <div style="font-size:10px;color:#94a3b8;margin-top:5px;">按国标 480×140mm 新能源渐变绿牌 1:1 实时生成前后车牌</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Saved Plans -->
+    <div class="tab-panel" id="tab-saved">
+      <div class="section-title">
+        <span>已收藏的改色搭配方案（点击即可瞬间切换对比）</span>
+        <button class="preset-btn highlight" id="btnSavePlan2">+ 收藏当前效果</button>
+      </div>
+      <div id="savedContainer"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from './vendor/three/three.module.js';
+import { OrbitControls } from './vendor/three/controls/OrbitControls.js';
+import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
+
+/* ============================================================
+   1. 全量市面主流改色膜色库（215 色）
+   ============================================================ */
+const FINISH_LABELS = {
+  gloss: '亮光PET',
+  metallic: '液态金属',
+  satin: '电光缎面',
+  matte: '哑光磨砂',
+  ceramic: '高亮陶瓷',
+  iridescent: '幻彩变色',
+  carbon: '碳纤维'
+};
+
+const CATEGORIES = [
+  { id: 'all', name: '全部' },
+  { id: 'hot', name: '热门爆款' },
+  { id: 'oem', name: '极氪原厂' },
+  { id: 'mono', name: '黑白灰银' },
+  { id: 'purple', name: '紫粉系' },
+  { id: 'yellow', name: '黄金色' },
+  { id: 'green', name: '绿色系' },
+  { id: 'blue', name: '蓝色系' },
+  { id: 'red', name: '红橙系' },
+  { id: 'brown', name: '棕米奶茶' },
+  { id: 'chameleon', name: '变色龙/魅影' }
+];
+
+const WRAP_COLORS = [
+  // 极氪原厂色 (12)
+  { id: 'oem-beige', name: '晨雾米 (原车)', hex: '#cfc5b1', finish: 'metallic', cat: 'oem', brand: '2025款原厂' },
+  { id: 'oem-star-purple', name: '星际紫', hex: '#4b3f5e', finish: 'metallic', cat: 'oem', brand: '2025款原厂' },
+  { id: 'oem-dark-purple', name: '暗夜紫', hex: '#281f36', finish: 'metallic', cat: 'oem', brand: '2025款原厂' },
+  { id: 'oem-white', name: '极昼白', hex: '#eef0f2', finish: 'gloss', cat: 'oem', brand: '极氪原厂' },
+  { id: 'oem-black', name: '极夜黑', hex: '#14161a', finish: 'metallic', cat: 'oem', brand: '极氪原厂' },
+  { id: 'oem-gray', name: '镭射灰', hex: '#5f6770', finish: 'metallic', cat: 'oem', brand: '极氪原厂' },
+  { id: 'oem-green', name: '猎装绿', hex: '#274539', finish: 'metallic', cat: 'oem', brand: '2025款原厂', hot: true },
+  { id: 'oem-blue', name: '晴天蓝', hex: '#6c92b8', finish: 'metallic', cat: 'oem', brand: '2025款原厂' },
+  { id: 'oem-orange', name: '驭光橙', hex: '#d94f21', finish: 'metallic', cat: 'oem', brand: '极氪原厂' },
+  { id: 'oem-glacier-blue', name: '极境蓝', hex: '#7fa0ba', finish: 'metallic', cat: 'oem', brand: '极氪原厂' },
+  { id: 'oem-yunmu-silver', name: '云幕银', hex: '#c8ccd2', finish: 'metallic', cat: 'oem', brand: '极氪原厂' },
+  { id: 'oem-amber-yellow', name: '曙光黄', hex: '#e8b820', finish: 'gloss', cat: 'oem', brand: '极氪原厂' },
+
+  // 紫粉系 (30) — 含丁香紫、雾霾灰紫等爆款
+  { id: 'lilac-purple', name: '丁香紫', hex: '#baa2cc', finish: 'ceramic', cat: 'purple', brand: 'AX/CYS 爆款', hot: true },
+  { id: 'haze-gray-purple', name: '雾霾灰紫', hex: '#7b7385', finish: 'ceramic', cat: 'purple', brand: 'AX/CYS 爆款', hot: true },
+  { id: 'capri-gray-purple', name: '卡普里灰紫', hex: '#6e687a', finish: 'metallic', cat: 'purple', brand: 'AX 爆款', hot: true },
+  { id: 'smoke-gray-purple', name: '烟灰紫', hex: '#8c8294', finish: 'satin', cat: 'purple', brand: '漫彩 电光', hot: true },
+  { id: 'frozen-berry', name: '保时捷冰莓粉', hex: '#c48ea3', finish: 'metallic', cat: 'purple', brand: 'AX 爆款', hot: true },
+  { id: 'huayue-pink', name: '花悦粉', hex: '#ebb8c8', finish: 'ceramic', cat: 'purple', brand: 'AX/CYS 爆款', hot: true },
+  { id: 'provence-purple', name: '普罗旺斯紫', hex: '#8066a6', finish: 'metallic', cat: 'purple', brand: 'CYS 爆款', hot: true },
+  { id: 'electro-lilac', name: '电光丁香紫', hex: '#a88fc2', finish: 'satin', cat: 'purple', brand: 'CYS 电光' },
+  { id: 'stellalou-purple', name: '星黛露紫', hex: '#9b87bd', finish: 'gloss', cat: 'purple', brand: 'AX PET' },
+  { id: 'lavender', name: '薰衣草紫', hex: '#a696c9', finish: 'ceramic', cat: 'purple', brand: 'CYS' },
+  { id: 'wisteria-purple', name: '紫藤萝', hex: '#9e88b8', finish: 'gloss', cat: 'purple', brand: 'AX PET' },
+  { id: 'taro-purple', name: '香芋紫', hex: '#b6a5cc', finish: 'gloss', cat: 'purple', brand: 'CYS' },
+  { id: 'taro-milk', name: '香芋奶茶紫', hex: '#c8bad4', finish: 'ceramic', cat: 'purple', brand: 'AX 陶瓷' },
+  { id: 'morandi-purple', name: '莫兰迪藕荷紫', hex: '#a690a4', finish: 'ceramic', cat: 'purple', brand: 'CYS 莫兰迪' },
+  { id: 'liquid-purple', name: '液态金属紫', hex: '#5c3c7a', finish: 'metallic', cat: 'purple', brand: '漫彩' },
+  { id: 'midnight-purple', name: '午夜魅影紫', hex: '#2d1a42', finish: 'metallic', cat: 'purple', brand: 'AX/GTR', hot: true },
+  { id: 'roland-purple', name: '罗兰紫', hex: '#6f428a', finish: 'metallic', cat: 'purple', brand: 'AX' },
+  { id: 'porsche-viola', name: '保时捷紫罗兰金属', hex: '#3d2445', finish: 'metallic', cat: 'purple', brand: '保时捷PTS' },
+  { id: 'amethyst', name: '保时捷紫水晶', hex: '#4c2647', finish: 'metallic', cat: 'purple', brand: 'AX PET' },
+  { id: 'grape-purple', name: '暗夜葡萄紫', hex: '#421f4d', finish: 'metallic', cat: 'purple', brand: '漫彩' },
+  { id: 'plum-purple', name: '梅子酒紫', hex: '#5c2848', finish: 'metallic', cat: 'purple', brand: 'AX' },
+  { id: 'dark-violet', name: '暗夜紫罗兰', hex: '#38224a', finish: 'satin', cat: 'purple', brand: '秃鹰' },
+  { id: 'electro-violet', name: '电光魅影紫', hex: '#54347a', finish: 'satin', cat: 'purple', brand: '秃鹰 电光' },
+  { id: 'sakura-pink', name: '樱花粉', hex: '#f0b8c9', finish: 'gloss', cat: 'purple', brand: 'CYS' },
+  { id: 'strawberry-milk', name: '草莓牛奶粉', hex: '#f2c4d4', finish: 'gloss', cat: 'purple', brand: 'CYS' },
+  { id: 'rose-dust', name: '烟粉/脏粉', hex: '#c7949c', finish: 'ceramic', cat: 'purple', brand: 'AX 陶瓷' },
+  { id: 'lotus-pink', name: '莲藕粉', hex: '#d9b4ba', finish: 'gloss', cat: 'purple', brand: '漫彩' },
+  { id: 'peach-pink', name: '蜜桃粉', hex: '#e8a2a8', finish: 'ceramic', cat: 'purple', brand: 'AX' },
+  { id: 'barbie-pink', name: '芭比粉', hex: '#e65a9d', finish: 'gloss', cat: 'purple', brand: '漫彩' },
+  { id: 'electro-rose', name: '电光玫红', hex: '#b8256a', finish: 'satin', cat: 'purple', brand: 'CYS 电光' },
+
+  // 黄金色系 (22) — 含枫叶黄等爆款
+  { id: 'maple-yellow', name: '枫叶黄', hex: '#d98e1e', finish: 'gloss', cat: 'yellow', brand: 'AX/CYS 爆款', hot: true },
+  { id: 'maple-yellow-met', name: '液态金属枫叶黄', hex: '#cf8418', finish: 'metallic', cat: 'yellow', brand: 'AX 液态', hot: true },
+  { id: 'cream-yellow', name: '奶油黄', hex: '#f2e2a4', finish: 'ceramic', cat: 'yellow', brand: 'AX 陶瓷', hot: true },
+  { id: 'racing-yellow', name: '保时捷赛车黄', hex: '#f0c419', finish: 'gloss', cat: 'yellow', brand: 'AX PET' },
+  { id: 'solar-yellow', name: '路特斯太阳黄', hex: '#f5c800', finish: 'gloss', cat: 'yellow', brand: '路特斯色' },
+  { id: 'modena-yellow', name: '摩德纳黄', hex: '#f2b705', finish: 'gloss', cat: 'yellow', brand: '法拉利色' },
+  { id: 'lemon-yellow', name: '柠檬黄', hex: '#e6e02e', finish: 'gloss', cat: 'yellow', brand: 'CYS' },
+  { id: 'electro-lemon', name: '电光柠檬黄', hex: '#d4cf24', finish: 'satin', cat: 'yellow', brand: 'CYS 电光' },
+  { id: 'banana-yellow', name: '香蕉奶昔黄', hex: '#f0d86e', finish: 'gloss', cat: 'yellow', brand: 'CYS' },
+  { id: 'goose-yellow', name: '嫩鹅黄', hex: '#f5e898', finish: 'ceramic', cat: 'yellow', brand: '漫彩' },
+  { id: 'apricot-yellow', name: '暖杏黄', hex: '#e6be7a', finish: 'ceramic', cat: 'yellow', brand: 'AX 陶瓷' },
+  { id: 'ginger-yellow', name: '姜黄色', hex: '#cc9223', finish: 'gloss', cat: 'yellow', brand: '漫彩' },
+  { id: 'cayman-yellow', name: '卡曼黄', hex: '#e5a910', finish: 'metallic', cat: 'yellow', brand: '漫彩' },
+  { id: 'amber-gold', name: '琥珀流沙金', hex: '#c98c2c', finish: 'metallic', cat: 'yellow', brand: 'AX 金属' },
+  { id: 'ochre-gold', name: '复古落日金', hex: '#d49b38', finish: 'metallic', cat: 'yellow', brand: '秃鹰' },
+  { id: 'austin-yellow', name: '宝马奥斯汀黄', hex: '#bfa026', finish: 'metallic', cat: 'yellow', brand: '宝马M色' },
+  { id: 'mustard-yellow', name: '芥末黄', hex: '#c2a634', finish: 'gloss', cat: 'yellow', brand: 'AX' },
+  { id: 'champagne-gold', name: '香槟金', hex: '#c8b08a', finish: 'metallic', cat: 'yellow', brand: 'AX' },
+  { id: 'electro-champagne', name: '电光香槟金', hex: '#bfa67a', finish: 'satin', cat: 'yellow', brand: 'CYS 电光' },
+  { id: 'desert-yellow', name: '沙漠风暴黄', hex: '#c7a467', finish: 'matte', cat: 'yellow', brand: '3M' },
+  { id: 'matte-gold', name: '哑光沙漠金', hex: '#b5985a', finish: 'matte', cat: 'yellow', brand: '3M 2080' },
+  { id: 'tungsten-gold', name: '电光钨钢金', hex: '#9e8856', finish: 'satin', cat: 'yellow', brand: '秃鹰' },
+
+  // 黑白灰银 (30)
+  { id: 'liquid-silver', name: '液态金属银', hex: '#c7cdd6', finish: 'metallic', cat: 'mono', brand: 'AX/漫彩', hot: true },
+  { id: 'gt-silver', name: '保时捷GT银', hex: '#adb4bd', finish: 'metallic', cat: 'mono', brand: 'AX PET', hot: true },
+  { id: 'chalk-gray', name: '保时捷哑灰/粉笔灰', hex: '#c7c5be', finish: 'gloss', cat: 'mono', brand: '保时捷PTS', hot: true },
+  { id: 'nardo-gray', name: '奥迪纳多灰', hex: '#6e737b', finish: 'gloss', cat: 'mono', brand: 'AX/CYS', hot: true },
+  { id: 'brooklyn-gray', name: '宝马布鲁克林灰', hex: '#9ca3ab', finish: 'metallic', cat: 'mono', brand: '宝马色', hot: true },
+  { id: 'star-han-silver', name: '液态星瀚银', hex: '#cfd4dc', finish: 'metallic', cat: 'mono', brand: 'AX 爆款' },
+  { id: 'alex-silver', name: '亚历山大银', hex: '#a6adb5', finish: 'metallic', cat: 'mono', brand: 'AX/CYS' },
+  { id: 'crayon-gray', name: '蜡灰', hex: '#b2b1aa', finish: 'ceramic', cat: 'mono', brand: 'AX 陶瓷' },
+  { id: 'cement-gray', name: '水泥灰', hex: '#868b90', finish: 'gloss', cat: 'mono', brand: '3M/漫彩' },
+  { id: 'stone-gray', name: '岩石灰', hex: '#787a78', finish: 'gloss', cat: 'mono', brand: '保时捷色' },
+  { id: 'combat-gray', name: '电光战斗灰', hex: '#525861', finish: 'satin', cat: 'mono', brand: 'CYS 电光' },
+  { id: 'tactical-gray', name: '液态金属战地灰', hex: '#4c5157', finish: 'metallic', cat: 'mono', brand: 'AX 液态' },
+  { id: 'volcano-gray', name: '火山灰', hex: '#3d4147', finish: 'metallic', cat: 'mono', brand: 'AX 金属' },
+  { id: 'ghost-gray', name: '幽灵灰', hex: '#60646c', finish: 'satin', cat: 'mono', brand: '秃鹰' },
+  { id: 'graphite-gray', name: '石墨深灰', hex: '#32353b', finish: 'metallic', cat: 'mono', brand: '3M 2080' },
+  { id: 'satin-titanium', name: '哑光钛灰', hex: '#6b7078', finish: 'matte', cat: 'mono', brand: '艾利' },
+  { id: 'glacier-white', name: '冰川白', hex: '#f6f8fa', finish: 'gloss', cat: 'mono', brand: 'AX PET' },
+  { id: 'ceramic-white', name: '陶瓷白', hex: '#f4f4f0', finish: 'ceramic', cat: 'mono', brand: 'AX 陶瓷' },
+  { id: 'pearl-white', name: '水晶珍珠白', hex: '#eaeae6', finish: 'metallic', cat: 'mono', brand: 'CYS 珠光' },
+  { id: 'piano-black', name: '超亮钢琴黑', hex: '#0d0e11', finish: 'gloss', cat: 'mono', brand: 'PET 亮黑' },
+  { id: 'carbon-black-liq', name: '液态碳素黑', hex: '#17191d', finish: 'metallic', cat: 'mono', brand: 'AX 液态' },
+  { id: 'electro-black', name: '电光金属黑', hex: '#191c22', finish: 'satin', cat: 'mono', brand: 'CYS 电光' },
+  { id: 'matte-black', name: '哑光黑武士', hex: '#18191c', finish: 'matte', cat: 'mono', brand: '3M 2080', hot: true },
+  { id: 'space-silver', name: '液态太空银', hex: '#9fa8b4', finish: 'metallic', cat: 'mono', brand: '秃鹰' },
+  { id: 'tungsten-gray', name: '电光钨钢灰', hex: '#434850', finish: 'satin', cat: 'mono', brand: 'CYS' },
+  { id: 'mocha-gray', name: '摩卡灰', hex: '#625d58', finish: 'gloss', cat: 'mono', brand: 'AX' },
+  { id: 'emerald-silver', name: '祖母石银', hex: '#95a09d', finish: 'metallic', cat: 'mono', brand: '漫彩' },
+  { id: 'night-silver', name: '暗夜银灰', hex: '#363b42', finish: 'satin', cat: 'mono', brand: '艾利' },
+  { id: 'carbon-black', name: '全车斜纹碳纤', hex: '#1f2228', finish: 'carbon', cat: 'mono', brand: '3M 碳纤' },
+  { id: 'starlight-silver', name: '星际银', hex: '#d2d8e0', finish: 'metallic', cat: 'mono', brand: 'AX PET' },
+
+  // 绿色系 (28)
+  { id: 'brg', name: '英国赛车绿', hex: '#183c2c', finish: 'metallic', cat: 'green', brand: 'AX PET', hot: true },
+  { id: 'mamba-green', name: '保时捷曼巴绿', hex: '#2e6f40', finish: 'metallic', cat: 'green', brand: 'AX/CYS', hot: true },
+  { id: 'olive-green', name: '橄榄绿', hex: '#556347', finish: 'metallic', cat: 'green', brand: '小米/AX', hot: true },
+  { id: 'oak-green', name: '保时捷橡树绿', hex: '#243d32', finish: 'metallic', cat: 'green', brand: '保时捷PTS' },
+  { id: 'isle-of-man', name: '宝马曼岛绿', hex: '#166146', finish: 'metallic', cat: 'green', brand: '宝马M色' },
+  { id: 'aston-green', name: '阿斯顿马丁赛车绿', hex: '#0e3b34', finish: 'metallic', cat: 'green', brand: 'AX 金属' },
+  { id: 'emerald-green', name: '祖母绿', hex: '#0e4d3b', finish: 'metallic', cat: 'green', brand: '漫彩' },
+  { id: 'dark-forest', name: '暗夜森林绿', hex: '#152921', finish: 'gloss', cat: 'green', brand: 'AX PET' },
+  { id: 'pine-green', name: '松石绿', hex: '#2c6e63', finish: 'gloss', cat: 'green', brand: 'AX' },
+  { id: 'sage-green', name: '鼠尾草绿', hex: '#7e9484', finish: 'ceramic', cat: 'green', brand: 'CYS 莫兰迪' },
+  { id: 'pigeon-green', name: '开心果豆绿', hex: '#9cb387', finish: 'ceramic', cat: 'green', brand: 'AX 陶瓷' },
+  { id: 'matcha-green', name: '抹茶绿', hex: '#8ba36e', finish: 'gloss', cat: 'green', brand: '漫彩' },
+  { id: 'avocado-green', name: '牛油果绿', hex: '#7c9665', finish: 'gloss', cat: 'green', brand: 'CYS' },
+  { id: 'mint-mambo', name: '薄荷曼波', hex: '#69c2a5', finish: 'gloss', cat: 'green', brand: 'AX 热门' },
+  { id: 'mint-cream', name: '薄荷奶油绿', hex: '#b4dcc8', finish: 'ceramic', cat: 'green', brand: 'AX 陶瓷' },
+  { id: 'bamboo-green', name: '竹青绿', hex: '#6d8f7e', finish: 'ceramic', cat: 'green', brand: '漫彩' },
+  { id: 'gray-green', name: '灰豆绿', hex: '#7f8c7d', finish: 'ceramic', cat: 'green', brand: 'CYS' },
+  { id: 'khaki-green', name: '卡其绿', hex: '#6e7355', finish: 'gloss', cat: 'green', brand: 'AX PET' },
+  { id: 'alex-silver-green', name: '亚历山大银绿', hex: '#667b72', finish: 'metallic', cat: 'green', brand: '液态金属' },
+  { id: 'aurora-green', name: '极光青绿', hex: '#2b6e6c', finish: 'metallic', cat: 'green', brand: '秃鹰' },
+  { id: 'electro-combat-green', name: '电光战斗绿', hex: '#3c5243', finish: 'satin', cat: 'green', brand: 'CYS 电光' },
+  { id: 'electro-pine', name: '电光苍松绿', hex: '#264538', finish: 'satin', cat: 'green', brand: 'CYS 电光' },
+  { id: 'moss-green', name: '苔藓绿', hex: '#495a42', finish: 'matte', cat: 'green', brand: '3M 2080' },
+  { id: 'military-green', name: '哑光军绿', hex: '#3e4735', finish: 'matte', cat: 'green', brand: '艾利' },
+  { id: 'python-green', name: '保时捷蟒蛇绿', hex: '#3ba34c', finish: 'gloss', cat: 'green', brand: 'AX PET' },
+  { id: 'jade-green', name: '液态翡翠绿', hex: '#1b6b50', finish: 'metallic', cat: 'green', brand: '漫彩' },
+  { id: 'tiffany-green', name: '蒂芙尼蓝绿', hex: '#5fc6be', finish: 'gloss', cat: 'green', brand: 'AX' },
+  { id: 'glacier-mint', name: '冰川薄荷', hex: '#9ad2c7', finish: 'ceramic', cat: 'green', brand: 'CYS' },
+
+  // 蓝色系 (28)
+  { id: 'sea-breeze-blue', name: '高亮海风蓝', hex: '#7eb2cc', finish: 'gloss', cat: 'blue', brand: 'AX 爆款', hot: true },
+  { id: 'aqua-blue', name: '海湾蓝', hex: '#2695c4', finish: 'metallic', cat: 'blue', brand: '小米SU7色', hot: true },
+  { id: 'miami-blue', name: '保时捷迈阿密蓝', hex: '#1aa6c7', finish: 'gloss', cat: 'blue', brand: 'AX PET' },
+  { id: 'shark-blue', name: '保时捷鲨鱼蓝', hex: '#1b68b3', finish: 'gloss', cat: 'blue', brand: '保时捷PTS' },
+  { id: 'gentian-blue', name: '保时捷龙胆蓝', hex: '#1a2f6b', finish: 'metallic', cat: 'blue', brand: '保时捷PTS' },
+  { id: 'frozen-blue', name: '保时捷冰晶蓝', hex: '#a5c0d6', finish: 'metallic', cat: 'blue', brand: '保时捷PTS' },
+  { id: 'neptune-blue', name: '保时捷海王星蓝', hex: '#234f82', finish: 'gloss', cat: 'blue', brand: 'AX PET' },
+  { id: 'yas-marina', name: '宝马亚斯玛丽娜蓝', hex: '#5a9fd4', finish: 'metallic', cat: 'blue', brand: '宝马M色' },
+  { id: 'san-marino-blue', name: '圣马力诺蓝', hex: '#1a3f96', finish: 'metallic', cat: 'blue', brand: '宝马色' },
+  { id: 'klein-blue', name: '克莱因蓝', hex: '#1638b8', finish: 'gloss', cat: 'blue', brand: 'CYS' },
+  { id: 'glacier-blue', name: '冰川蓝', hex: '#8db9d4', finish: 'metallic', cat: 'blue', brand: 'AX' },
+  { id: 'baby-blue', name: '宝宝蓝', hex: '#9ecae6', finish: 'gloss', cat: 'blue', brand: 'AX' },
+  { id: 'gulf-blue', name: '海湾石油蓝', hex: '#6fb5db', finish: 'gloss', cat: 'blue', brand: '漫彩' },
+  { id: 'mist-blue', name: '雾感冰灰蓝', hex: '#8ca0b0', finish: 'ceramic', cat: 'blue', brand: 'CYS 莫兰迪' },
+  { id: 'haze-blue', name: '雾霾蓝', hex: '#637c94', finish: 'ceramic', cat: 'blue', brand: 'AX 陶瓷' },
+  { id: 'morandi-blue', name: '莫兰迪灰蓝', hex: '#6e8294', finish: 'matte', cat: 'blue', brand: '漫彩' },
+  { id: 'somato-blue', name: '液态索马托蓝', hex: '#4c6c8a', finish: 'metallic', cat: 'blue', brand: 'AX 液态' },
+  { id: 'denim-blue', name: '牛仔灰蓝', hex: '#4b6178', finish: 'satin', cat: 'blue', brand: '秃鹰' },
+  { id: 'midnight-blue', name: '午夜深蓝', hex: '#142342', finish: 'metallic', cat: 'blue', brand: 'AX 金属' },
+  { id: 'electro-blue', name: '电光金属蓝', hex: '#23599c', finish: 'satin', cat: 'blue', brand: 'CYS 电光' },
+  { id: 'ferrari-blue', name: '法拉利蓝', hex: '#1c468c', finish: 'metallic', cat: 'blue', brand: '秃鹰' },
+  { id: 'deep-sea-blue', name: '深海蓝', hex: '#103452', finish: 'metallic', cat: 'blue', brand: '3M' },
+  { id: 'midnight-teal', name: '孔雀蓝', hex: '#145c6e', finish: 'metallic', cat: 'blue', brand: 'CYS' },
+  { id: 'crystal-ice-blue', name: '水晶冰蓝', hex: '#7fc4de', finish: 'metallic', cat: 'blue', brand: '漫彩' },
+  { id: 'stella-blue', name: '星黛露蓝', hex: '#7a8ec2', finish: 'gloss', cat: 'blue', brand: 'AX' },
+  { id: 'electro-sapphire', name: '电光宝石蓝', hex: '#194680', finish: 'satin', cat: 'blue', brand: 'CYS' },
+  { id: 'aegean-blue', name: '爱琴海蓝', hex: '#2c779e', finish: 'metallic', cat: 'blue', brand: '艾利' },
+  { id: 'lake-blue', name: '湖水蓝', hex: '#38a3b8', finish: 'gloss', cat: 'blue', brand: '3M' },
+
+  // 红橙色系 (24)
+  { id: 'dragon-blood', name: '液态金属龙血红', hex: '#7a1019', finish: 'metallic', cat: 'red', brand: 'AX 爆款', hot: true },
+  { id: 'ruby-star', name: '保时捷星光宝石红', hex: '#9e2a5b', finish: 'gloss', cat: 'red', brand: '保时捷PTS', hot: true },
+  { id: 'ferrari-red', name: '法拉利红', hex: '#c9181e', finish: 'gloss', cat: 'red', brand: 'AX PET' },
+  { id: 'carmine-red', name: '保时捷胭脂红', hex: '#a81622', finish: 'gloss', cat: 'red', brand: '保时捷PTS' },
+  { id: 'soul-red', name: '魂动水晶红', hex: '#a6121b', finish: 'metallic', cat: 'red', brand: 'AX 金属' },
+  { id: 'maple-red', name: '枫叶红', hex: '#a83224', finish: 'metallic', cat: 'red', brand: 'AX/CYS' },
+  { id: 'cinnabar', name: '朱砂红', hex: '#c73228', finish: 'gloss', cat: 'red', brand: '秃鹰' },
+  { id: 'electro-cherry', name: '电光樱桃红', hex: '#9e1c2b', finish: 'satin', cat: 'red', brand: 'CYS 电光' },
+  { id: 'electro-blood', name: '电光液态红', hex: '#8c141e', finish: 'satin', cat: 'red', brand: 'CYS 电光' },
+  { id: 'bordeaux-red', name: '波尔多红', hex: '#591622', finish: 'metallic', cat: 'red', brand: '漫彩' },
+  { id: 'rose-red', name: '玫瑰酒红', hex: '#6e1a2e', finish: 'metallic', cat: 'red', brand: '漫彩' },
+  { id: 'dark-wine', name: '暗夜酒红', hex: '#421018', finish: 'gloss', cat: 'red', brand: 'AX PET' },
+  { id: 'brick-red', name: '复古砖红', hex: '#8c342b', finish: 'ceramic', cat: 'red', brand: 'AX 陶瓷' },
+  { id: 'crimson-red', name: '赤焰红', hex: '#b81d24', finish: 'metallic', cat: 'red', brand: '3M' },
+  { id: 'matte-red', name: '哑光战斗红', hex: '#8f1b20', finish: 'matte', cat: 'red', brand: '艾利' },
+  { id: 'hermes-orange', name: '爱马仕橙', hex: '#e8631c', finish: 'gloss', cat: 'red', brand: 'AX PET' },
+  { id: 'flame-orange', name: '烈焰橙', hex: '#e84c1e', finish: 'gloss', cat: 'red', brand: 'AX' },
+  { id: 'mclaren-orange', name: '迈凯伦木瓜橙', hex: '#f26a1b', finish: 'metallic', cat: 'red', brand: '秃鹰' },
+  { id: 'lava-orange', name: '保时捷熔岩橙', hex: '#e0431f', finish: 'gloss', cat: 'red', brand: 'AX PET' },
+  { id: 'electro-orange', name: '电光金属橙', hex: '#d4551c', finish: 'satin', cat: 'red', brand: 'CYS' },
+  { id: 'sunset-orange', name: '落日橘', hex: '#e67e35', finish: 'ceramic', cat: 'red', brand: '漫彩' },
+  { id: 'tangerine', name: '奶油柑橘橙', hex: '#f08e4b', finish: 'gloss', cat: 'red', brand: 'CYS' },
+  { id: 'coral-orange', name: '珊瑚橙', hex: '#ea6c52', finish: 'gloss', cat: 'red', brand: 'CYS' },
+  { id: 'terracotta', name: '陶土橘棕', hex: '#b85438', finish: 'ceramic', cat: 'red', brand: '漫彩' },
+
+  // 棕米奶茶 (19)
+  { id: 'apricot-gray', name: '陶瓷杏子灰', hex: '#cfc6b8', finish: 'ceramic', cat: 'brown', brand: 'AX 爆款', hot: true },
+  { id: 'khaki-milan', name: '卡其米兰', hex: '#b5a288', finish: 'gloss', cat: 'brown', brand: 'AX 热门' },
+  { id: 'ceramic-milktea', name: '陶瓷奶茶', hex: '#d1bfa7', finish: 'ceramic', cat: 'brown', brand: 'AX 陶瓷' },
+  { id: 'oatmeal-beige', name: '燕麦奶咖', hex: '#c7baa6', finish: 'ceramic', cat: 'brown', brand: 'CYS' },
+  { id: 'milk-tea-gray', name: '灰调奶茶', hex: '#b8aea0', finish: 'gloss', cat: 'brown', brand: 'AX PET' },
+  { id: 'warm-linen', name: '暖绒亚麻米', hex: '#ded4c3', finish: 'ceramic', cat: 'brown', brand: '漫彩' },
+  { id: 'champagne-beige', name: '香槟米', hex: '#d9cbb3', finish: 'metallic', cat: 'brown', brand: 'AX' },
+  { id: 'rose-gold-champagne', name: '玫瑰香槟金', hex: '#cba696', finish: 'metallic', cat: 'brown', brand: 'CYS' },
+  { id: 'sand-khaki', name: '沙漠卡其', hex: '#bfa882', finish: 'gloss', cat: 'brown', brand: '秃鹰' },
+  { id: 'linen-gray', name: '亚麻灰米', hex: '#ada596', finish: 'satin', cat: 'brown', brand: '3M' },
+  { id: 'dune-beige', name: '沙丘米', hex: '#c2b295', finish: 'matte', cat: 'brown', brand: '艾利' },
+  { id: 'caramel', name: '焦糖玛奇朵', hex: '#9e6b43', finish: 'gloss', cat: 'brown', brand: 'CYS' },
+  { id: 'latte-brown', name: '拿铁棕', hex: '#8f755c', finish: 'metallic', cat: 'brown', brand: 'CYS' },
+  { id: 'tiramisu', name: '提拉米苏棕', hex: '#7a5c47', finish: 'metallic', cat: 'brown', brand: '漫彩' },
+  { id: 'bronze-satin', name: '电光古铜棕', hex: '#6e523c', finish: 'satin', cat: 'brown', brand: 'CYS 电光' },
+  { id: 'chestnut-brown', name: '烤栗子棕', hex: '#5e3e2e', finish: 'metallic', cat: 'brown', brand: 'AX' },
+  { id: 'mocha-brown', name: '摩卡棕', hex: '#543f32', finish: 'metallic', cat: 'brown', brand: '漫彩' },
+  { id: 'cocoa-brown', name: '可可棕', hex: '#4a3529', finish: 'gloss', cat: 'brown', brand: 'AX' },
+  { id: 'espresso-brown', name: '浓缩咖啡棕', hex: '#382820', finish: 'metallic', cat: 'brown', brand: '3M' },
+
+  // 变色龙 / 魅影 / 镭射 (22)
+  { id: 'dream-gray-purple', name: '梦幻灰魅紫', hex: '#756e82', finish: 'iridescent', cat: 'chameleon', brand: 'AX 爆款', irid: 0.92, ior: 1.56, hot: true },
+  { id: 'dream-volcano', name: '梦幻火山灰', hex: '#555463', finish: 'iridescent', cat: 'chameleon', brand: 'AX 爆款', irid: 0.95, ior: 1.65, hot: true },
+  { id: 'dream-silver-purple', name: '梦幻银幻紫', hex: '#b8b5c9', finish: 'iridescent', cat: 'chameleon', brand: 'AX 爆款', irid: 0.95, ior: 1.58, hot: true },
+  { id: 'diamond-green-purple', name: '钻石绿变紫', hex: '#4a6b68', finish: 'iridescent', cat: 'chameleon', brand: 'AX 爆款', irid: 1.0, ior: 1.78, hot: true },
+  { id: 'white-gold', name: '白魅金', hex: '#f0ece1', finish: 'iridescent', cat: 'chameleon', brand: 'AX 魅影', irid: 0.9, ior: 1.45, hot: true },
+  { id: 'white-blue', name: '白魅蓝', hex: '#e6eff5', finish: 'iridescent', cat: 'chameleon', brand: 'AX 魅影', irid: 0.95, ior: 1.6 },
+  { id: 'white-pink', name: '白魅粉', hex: '#f5e6ef', finish: 'iridescent', cat: 'chameleon', brand: 'AX 魅影', irid: 0.9, ior: 1.35 },
+  { id: 'white-purple', name: '白魅紫', hex: '#ebe6f5', finish: 'iridescent', cat: 'chameleon', brand: 'CYS 魅影', irid: 0.95, ior: 1.55 },
+  { id: 'white-green', name: '白魅绿', hex: '#e6f2ec', finish: 'iridescent', cat: 'chameleon', brand: 'AX 魅影', irid: 0.9, ior: 1.72 },
+  { id: 'sakura-ghost', name: '樱花白魅粉', hex: '#f2e4ec', finish: 'iridescent', cat: 'chameleon', brand: 'CYS 魅影', irid: 0.92, ior: 1.38 },
+  { id: 'dream-ice-purple', name: '梦幻冰川紫', hex: '#c7c0d9', finish: 'iridescent', cat: 'chameleon', brand: '漫彩', irid: 0.9, ior: 1.52 },
+  { id: 'pink-black-purple', name: '鎏金粉黑幻紫', hex: '#382436', finish: 'iridescent', cat: 'chameleon', brand: 'CYS 爆款', irid: 1.0, ior: 1.48 },
+  { id: 'black-red', name: '黑魅红', hex: '#1e1014', finish: 'iridescent', cat: 'chameleon', brand: 'AX 魅影', irid: 1.0, ior: 1.38 },
+  { id: 'black-purple', name: '黑魅紫', hex: '#181224', finish: 'iridescent', cat: 'chameleon', brand: 'AX 魅影', irid: 1.0, ior: 1.58 },
+  { id: 'black-green', name: '黑魅绿', hex: '#101f19', finish: 'iridescent', cat: 'chameleon', brand: 'CYS 魅影', irid: 1.0, ior: 1.75 },
+  { id: 'black-blue', name: '黑魅蓝', hex: '#101929', finish: 'iridescent', cat: 'chameleon', brand: 'AX 魅影', irid: 1.0, ior: 1.68 },
+  { id: 'black-gold', name: '黑魅金', hex: '#1d1a14', finish: 'iridescent', cat: 'chameleon', brand: 'CYS 魅影', irid: 0.95, ior: 1.44 },
+  { id: 'laser-white', name: '镭射白', hex: '#e8ecf0', finish: 'iridescent', cat: 'chameleon', brand: '漫彩 镭射', irid: 1.0, ior: 1.9 },
+  { id: 'laser-black', name: '镭射黑', hex: '#1d2028', finish: 'iridescent', cat: 'chameleon', brand: '漫彩 镭射', irid: 1.0, ior: 1.95 },
+  { id: 'aurora-chameleon', name: '极光紫蓝变色龙', hex: '#38468a', finish: 'iridescent', cat: 'chameleon', brand: '秃鹰 变色龙', irid: 1.0, ior: 1.85 },
+  { id: 'sunset-chameleon', name: '落日紫金变色龙', hex: '#7a4668', finish: 'iridescent', cat: 'chameleon', brand: '秃鹰 变色龙', irid: 1.0, ior: 1.42 },
+  { id: 'cyber-silver', name: '液态赛博幻彩银', hex: '#b8c3d4', finish: 'iridescent', cat: 'chameleon', brand: '漫彩', irid: 0.9, ior: 1.72 }
+];
+
+const BLACKOUT_PARTS = [
+  { id: 'roof', name: '悬浮车顶 & 柱', sub: '原厂撞色黑顶' },
+  { id: 'mirrors', name: '外后视镜壳', sub: '运动黑耳' },
+  { id: 'frontChin', name: '前杠最下沿前唇', sub: '前包围底部一圈前铲' },
+  { id: 'sideSkirts', name: '底大边侧裙(不含车门)', sub: '仅车门下方底边+翼子板下角' },
+  { id: 'rearLip', name: '后杠最下沿包角', sub: '后轮眉后方底部围唇' },
+  { id: 'spoiler', name: '顶部镂空尾翼', sub: '猎装尾翼黑化' },
+  { id: 'handles', name: '隐藏式门把手', sub: '四门把手贴黑' },
+  { id: 'windowTrim', name: '车窗框饰条', sub: '窗框饰条贴黑/碳纤' },
+  { id: 'frontLip', name: '前格栅 & 进气风道', sub: '前脸进气饰件黑化' },
+  { id: 'rearDiffuser', name: '后扩散器包围', sub: '后杠底部扩散器' },
+  { id: 'rearReflex', name: '后杠双小叶子', sub: '25款红叶→贴黑(26款风)' },
+  { id: 'badges', name: '前后车标 & 字标', sub: '极氪/001 熏黑标' },
+  { id: 'hood', name: '引擎盖双拼', sub: '竞技机盖/碳纤' }
+];
+
+const CALIPER_COLORS = [
+  { id: 'silver', name: '原厂银 (标配)', hex: '#bcc3cc' },
+  { id: 'red', name: '改色运动红', hex: '#d61c22' },
+  { id: 'orange', name: '改色亮橙', hex: '#f05a1a' },
+  { id: 'yellow', name: '改色亮黄', hex: '#f2c21a' },
+  { id: 'black', name: '改色极夜黑', hex: '#1c1f24' },
+  { id: 'green', name: '改色荧光绿', hex: '#52e038' },
+  { id: 'blue', name: '改色冰川蓝', hex: '#288ce8' }
+];
+
+/* ============================================================
+   2. 应用状态
+   ============================================================ */
+const state = {
+  currentColor: WRAP_COLORS[0], // 默认 2025款 晨雾米（原车）
+  comparingOEM: false,
+  blackout: {
+    roof: false,
+    mirrors: false,
+    frontChin: false,
+    sideSkirts: false,
+    rearLip: false,
+    spoiler: false,
+    handles: false,
+    windowTrim: false,
+    frontLip: false,
+    rearDiffuser: false,
+    rearReflex: false,
+    badges: false,
+    hood: false
+  },
+  blackFinish: 'gloss', // gloss | matte | carbon
+  wheelStyle: 'stock',  // stock | gunmetal | black
+  taillight: 'stock',   // stock | light | dark
+  caliper: CALIPER_COLORS[0],
+  env: 'showroom',
+  autoRotate: true,
+  activeCat: 'all',
+  searchQuery: '',
+  finishFilter: 'all',
+  savedPlans: []
+};
+
+/* ============================================================
+   3. Three.js 场景与程序化 HDRI 环境
+   ============================================================ */
+const viewportEl = document.getElementById('viewport');
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(36, viewportEl.clientWidth / viewportEl.clientHeight, 0.1, 100);
+camera.position.set(4.65, 1.44, 4.05);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(viewportEl.clientWidth, viewportEl.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+viewportEl.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0.05, 0.54, 0);
+controls.minDistance = 1.9;
+controls.maxDistance = 9.5;
+controls.maxPolarAngle = Math.PI / 2 - 0.03;
+controls.minPolarAngle = 0.15;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.45;
+
+// 隐藏提示文字当用户交互后
+let hintHidden = false;
+controls.addEventListener('start', () => {
+  if (!hintHidden) {
+    document.getElementById('dragHint').style.opacity = '0';
+    hintHidden = true;
+  }
+});
+
+// 程序化斜纹碳纤维纹理
+function createCarbonTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#181a1f';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 8) {
+    for (let x = 0; x < 128; x += 8) {
+      const shift = (y / 8) % 2 === 0 ? 0 : 4;
+      const g = ctx.createLinearGradient(x + shift, y, x + shift + 6, y + 6);
+      g.addColorStop(0, '#2e323c');
+      g.addColorStop(0.5, '#14161a');
+      g.addColorStop(1, '#262a33');
+      ctx.fillStyle = g;
+      ctx.fillRect((x + shift) % 128, y, 6, 4);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(16, 16);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const carbonTex = createCarbonTexture();
+
+// 程序化多场景反射环境贴图 (PMREM) + 3D 天穹背景球 - 物理精准匹配 8 大实拍光效
+const ENV_LABELS = {
+  showroom: '官图白棚',
+  daylight: '晴天阳光',
+  overcast: '阴天室外',
+  sunset: '傍晚日落',
+  garage: '地库日光灯',
+  indoorWarm: '室内白炽灯',
+  nightWarm: '夜晚路灯',
+  studio: '暗调展厅'
+};
+
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+pmremGenerator.compileEquirectangularShader();
+const envCache = {};
+const skyCache = {};
+
+const skyDomeMat = new THREE.MeshBasicMaterial({
+  side: THREE.BackSide,
+  fog: false,
+  depthWrite: false
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(46, 32, 20), skyDomeMat);
+scene.add(skyDome);
+
+function createSkyDomeTexture(mode) {
+  if (skyCache[mode]) return skyCache[mode];
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+
+  if (mode === 'showroom') {
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#f3f5f8');
+    g.addColorStop(0.38, '#eaedf2');
+    g.addColorStop(0.50, '#e3e7ee');
+    g.addColorStop(1.00, '#d8dde5');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+  } else if (mode === 'daylight') {
+    // 晴天室外：清透晴空蓝 -> 明亮日光地平线 -> 干爽中性灰沥青
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#2c7ad6');
+    g.addColorStop(0.24, '#6fb5ee');
+    g.addColorStop(0.42, '#c0dff7');
+    g.addColorStop(0.485, '#e6eff7');
+    g.addColorStop(0.515, '#cfd4da');
+    g.addColorStop(1.00, '#85888d');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 远处柔和晴空薄云
+    ctx.fillStyle = 'rgba(255,255,255,0.48)';
+    [[90, 88, 68, 10], [230, 76, 82, 12], [410, 90, 76, 11], [320, 100, 52, 8]].forEach(([x, y, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    // 日光方位微暖光晕
+    const sunHalo = ctx.createRadialGradient(184, 52, 4, 184, 52, 72);
+    sunHalo.addColorStop(0.0, 'rgba(255,253,242,0.92)');
+    sunHalo.addColorStop(0.35, 'rgba(255,248,228,0.34)');
+    sunHalo.addColorStop(1.0, 'rgba(255,248,228,0)');
+    ctx.fillStyle = sunHalo;
+    ctx.fillRect(110, 0, 150, 128);
+  } else if (mode === 'overcast') {
+    // 阴天室外：中性冷灰乳白云幕，无刺眼点光源，最真实呈现莫兰迪色系饱和度
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#b2b7be');
+    g.addColorStop(0.26, '#ccd1d7');
+    g.addColorStop(0.45, '#dde1e6');
+    g.addColorStop(0.505, '#cfd3d8');
+    g.addColorStop(0.55, '#b8bcc2');
+    g.addColorStop(1.00, '#787b80');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 柔和漫散云团层次
+    ctx.fillStyle = 'rgba(248,250,252,0.36)';
+    [[75, 58, 92, 20], [210, 48, 108, 22], [355, 62, 102, 20], [465, 54, 78, 18]].forEach(([x, y, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(154,160,168,0.20)';
+    [[140, 82, 88, 16], [295, 86, 96, 15], [430, 80, 80, 14]].forEach(([x, y, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (mode === 'sunset') {
+    // 傍晚日落：清透暮蓝高空 -> 柔粉晚霞 -> 柔和琥珀金地平线（平滑过渡无生硬横线）
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#3a4d78');
+    g.addColorStop(0.22, '#6f6c8e');
+    g.addColorStop(0.38, '#c58f86');
+    g.addColorStop(0.47, '#edc398');
+    g.addColorStop(0.505, '#c89f8b');
+    g.addColorStop(0.58, '#857274');
+    g.addColorStop(1.00, '#554d54');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 柔和夕阳余晖
+    const sunG = ctx.createRadialGradient(185, 112, 5, 185, 112, 115);
+    sunG.addColorStop(0.0, 'rgba(255,248,225,0.90)');
+    sunG.addColorStop(0.28, 'rgba(255,208,150,0.48)');
+    sunG.addColorStop(0.68, 'rgba(240,162,122,0.16)');
+    sunG.addColorStop(1.0, 'rgba(240,162,122,0)');
+    ctx.fillStyle = sunG;
+    ctx.fillRect(65, 0, 240, 210);
+    // 柔和晚霞云丝
+    ctx.fillStyle = 'rgba(255,222,190,0.32)';
+    [[110, 96, 78, 8], [260, 92, 90, 9], [395, 100, 74, 8]].forEach(([x, y, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (mode === 'garage') {
+    // 地库日光灯：中性混凝土灰建筑顶墙 + 清晰冷白顶灯管建筑感
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#2a2d32');
+    g.addColorStop(0.26, '#3c4046');
+    g.addColorStop(0.47, '#585c62');
+    g.addColorStop(0.52, '#62666c');
+    g.addColorStop(1.00, '#505358');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 顶部细长冷白 LED 灯管暗示
+    ctx.fillStyle = 'rgba(242,248,255,0.72)';
+    ctx.fillRect(36, 36, 170, 5);
+    ctx.fillRect(290, 36, 170, 5);
+    ctx.fillStyle = 'rgba(238,246,255,0.46)';
+    ctx.fillRect(72, 68, 128, 4);
+    ctx.fillRect(310, 68, 128, 4);
+    // 地库远墙极简立柱明暗
+    ctx.fillStyle = 'rgba(28,31,36,0.26)';
+    for (let px = 40; px < 512; px += 128) {
+      ctx.fillRect(px, 88, 18, 40);
+    }
+  } else if (mode === 'indoorWarm') {
+    // 室内白炽灯：中性暖灰石膏建筑墙面 + 3400K 暖白炽筒灯氛围（柔和真实不发黄泥）
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#54514e');
+    g.addColorStop(0.28, '#75716c');
+    g.addColorStop(0.49, '#938e88');
+    g.addColorStop(0.53, '#837e78');
+    g.addColorStop(1.00, '#625f5c');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 柔和暖白炽顶灯光晕
+    [[110, 50, 54], [256, 46, 58], [402, 50, 54]].forEach(([x, y, r]) => {
+      const lg = ctx.createRadialGradient(x, y, 2, x, y, r);
+      lg.addColorStop(0.0, 'rgba(255,247,230,0.72)');
+      lg.addColorStop(0.45, 'rgba(255,228,186,0.22)');
+      lg.addColorStop(1.0, 'rgba(255,224,176,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+  } else if (mode === 'nightWarm') {
+    // 夜晚路灯：深邃午夜蓝夜空 + 远处城市柔和微光 + 暗炭灰街头柏油
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#070c17');
+    g.addColorStop(0.32, '#101829');
+    g.addColorStop(0.46, '#1c2230');
+    g.addColorStop(0.505, '#222228');
+    g.addColorStop(0.56, '#181b22');
+    g.addColorStop(1.00, '#0d0f14');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 远处暖白路灯/街景柔焦光点
+    [[64, 118, 18], [160, 116, 22], [295, 117, 20], [420, 116, 24], [472, 119, 14]].forEach(([x, y, r]) => {
+      const bk = ctx.createRadialGradient(x, y, 1, x, y, r);
+      bk.addColorStop(0.0, 'rgba(255,228,180,0.48)');
+      bk.addColorStop(0.5, 'rgba(255,196,128,0.14)');
+      bk.addColorStop(1.0, 'rgba(255,180,100,0)');
+      ctx.fillStyle = bk;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+  } else {
+    // 暗调展厅
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#0d1018');
+    g.addColorStop(0.36, '#151a26');
+    g.addColorStop(0.50, '#1a202e');
+    g.addColorStop(1.00, '#0f1219');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+  }
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  skyCache[mode] = t;
+  return t;
+}
+
+function createEnvTexture(mode) {
+  if (envCache[mode]) return envCache[mode];
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+
+  if (mode === 'showroom') {
+    // 官图白棚：6200K 中性柔光箱，无偏色基准参考
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#ffffff');
+    g.addColorStop(0.24, '#e6eaf1');
+    g.addColorStop(0.46, '#646d7c');
+    g.addColorStop(0.52, '#cad2de');
+    g.addColorStop(0.60, '#9ba4b3');
+    g.addColorStop(1.00, '#6a7280');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(40, 12, 432, 34);
+    ctx.fillRect(20, 62, 180, 20);
+    ctx.fillRect(312, 62, 180, 20);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillRect(0, 96, 120, 26);
+    ctx.fillRect(220, 96, 140, 26);
+    ctx.fillRect(410, 96, 102, 26);
+  } else if (mode === 'daylight') {
+    // 晴天室外阳光：高空晴蓝 + 强烈正午太阳盘 + 明亮地平线 + 干爽灰沥青地面反射
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#2a78d4');
+    g.addColorStop(0.26, '#74b8f0');
+    g.addColorStop(0.45, '#d5eafc');
+    g.addColorStop(0.50, '#f2f7fc');
+    g.addColorStop(0.53, '#7c848f');
+    g.addColorStop(0.66, '#5c636d');
+    g.addColorStop(1.00, '#363c44');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 柔和晴空薄云
+    ctx.fillStyle = 'rgba(255,255,255,0.62)';
+    ctx.beginPath(); ctx.ellipse(95, 66, 72, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(340, 54, 64, 12, 0, 0, Math.PI * 2); ctx.fill();
+    // 高亮度正午太阳盘（与 keyLight 方位匹配）
+    const sun = ctx.createRadialGradient(184, 38, 3, 184, 38, 54);
+    sun.addColorStop(0.0, '#ffffff');
+    sun.addColorStop(0.24, '#fffce6');
+    sun.addColorStop(0.55, 'rgba(255,245,212,0.62)');
+    sun.addColorStop(1.0, 'rgba(255,245,212,0)');
+    ctx.fillStyle = sun;
+    ctx.fillRect(120, 0, 130, 100);
+  } else if (mode === 'overcast') {
+    // 阴天室外：宽大柔和乳白灰云幕 + 零刺眼点光源 + 干净灰沥青反射（最还原低饱和色漆本色）
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#edf1f6');
+    g.addColorStop(0.22, '#dce2ea');
+    g.addColorStop(0.43, '#b8c0cb');
+    g.addColorStop(0.49, '#8b94a0');
+    g.addColorStop(0.53, '#6e7580');
+    g.addColorStop(0.72, '#50565f');
+    g.addColorStop(1.00, '#383d45');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 宽幅柔和漫散亮云区（在车顶/机盖形成大面积丝滑乳白漫反射）
+    ctx.fillStyle = 'rgba(255,255,255,0.48)';
+    ctx.fillRect(0, 8, 512, 68);
+    ctx.fillStyle = 'rgba(235,240,247,0.32)';
+    ctx.fillRect(0, 76, 512, 30);
+  } else if (mode === 'sunset') {
+    // 傍晚日落：清透暮蓝天穹 + 自然金色夕阳暖光 + 晚霞冷暖反光（不把车漆染成橘棕色）
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#3a5080');
+    g.addColorStop(0.24, '#797294');
+    g.addColorStop(0.41, '#d89f8b');
+    g.addColorStop(0.48, '#ffe0b0');
+    g.addColorStop(0.52, '#8b7772');
+    g.addColorStop(0.68, '#585056');
+    g.addColorStop(1.00, '#322e35');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 低角度夕阳高光盘
+    const sun = ctx.createRadialGradient(184, 102, 4, 184, 102, 72);
+    sun.addColorStop(0.0, '#fffaf0');
+    sun.addColorStop(0.28, '#ffd499');
+    sun.addColorStop(0.60, 'rgba(255,184,124,0.45)');
+    sun.addColorStop(1.0, 'rgba(255,175,115,0)');
+    ctx.fillStyle = sun;
+    ctx.fillRect(100, 18, 168, 168);
+    // 对向冷蓝暮空柔和反射区
+    const sky = ctx.createRadialGradient(430, 52, 8, 430, 52, 95);
+    sky.addColorStop(0.0, 'rgba(155,190,248,0.52)');
+    sky.addColorStop(1.0, 'rgba(155,190,248,0)');
+    ctx.fillStyle = sky;
+    ctx.fillRect(320, 0, 192, 140);
+  } else if (mode === 'garage') {
+    // 地库日光灯：5400K 锐利冷白 LED 顶灯带 + 中性混凝土顶棚 + 环氧地坪反射
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#24272c');
+    g.addColorStop(0.32, '#3a3e44');
+    g.addColorStop(0.48, '#5a5e64');
+    g.addColorStop(0.53, '#686c72');
+    g.addColorStop(1.00, '#42454a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 顶部多条锐利冷白日光灯管（清晰投射在机盖与车顶形成地库实拍高光条纹）
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(20, 10, 472, 15);
+    ctx.fillRect(20, 36, 214, 13);
+    ctx.fillRect(278, 36, 214, 13);
+    ctx.fillStyle = '#eef5ff';
+    ctx.fillRect(12, 64, 148, 12);
+    ctx.fillRect(182, 64, 148, 12);
+    ctx.fillRect(352, 64, 148, 12);
+    ctx.fillStyle = 'rgba(238,246,255,0.78)';
+    ctx.fillRect(46, 94, 122, 10);
+    ctx.fillRect(208, 94, 122, 10);
+    ctx.fillRect(370, 94, 112, 10);
+  } else if (mode === 'indoorWarm') {
+    // 室内白炽灯：3400K 柔和暖白炽筒灯/射灯阵列 + 中性暖灰室内空间（自然暖感不偏黄泥）
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#5a5652');
+    g.addColorStop(0.28, '#78736d');
+    g.addColorStop(0.47, '#5a5753');
+    g.addColorStop(0.53, '#8e8983');
+    g.addColorStop(1.00, '#5c5955');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 暖白炽圆筒灯阵列
+    [[85, 34, 48], [215, 28, 54], [345, 32, 52], [455, 38, 44], [140, 80, 42], [310, 82, 46], [440, 86, 38]].forEach(([x, y, r]) => {
+      const lg = ctx.createRadialGradient(x, y, 3, x, y, r);
+      lg.addColorStop(0.0, '#fffaf0');
+      lg.addColorStop(0.34, '#ffe9c4');
+      lg.addColorStop(0.68, 'rgba(255,222,174,0.36)');
+      lg.addColorStop(1.0, 'rgba(255,216,162,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+  } else if (mode === 'nightWarm') {
+    // 夜晚路灯：深蓝午夜穹顶 + 3100K 暖白路灯光晕 + 暗灰沥青反光（保留车膜本色同时呈现夜景暖光）
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#0c1528');
+    g.addColorStop(0.36, '#18243c');
+    g.addColorStop(0.48, '#28262a');
+    g.addColorStop(0.54, '#181a20');
+    g.addColorStop(1.00, '#0b0c10');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    // 暖白路灯光晕（人眼自动白平衡后的真实夜间暖路灯高光）
+    [[148, 34, 58], [336, 42, 54], [456, 72, 40], [58, 80, 36]].forEach(([x, y, r]) => {
+      const lg = ctx.createRadialGradient(x, y, 3, x, y, r);
+      lg.addColorStop(0.0, '#fff9ec');
+      lg.addColorStop(0.28, '#ffddb0');
+      lg.addColorStop(0.62, 'rgba(255,196,128,0.34)');
+      lg.addColorStop(1.0, 'rgba(255,180,104,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+    // 远处暖光橱窗与冷蓝夜空反光
+    ctx.fillStyle = 'rgba(255,214,158,0.38)';
+    ctx.fillRect(36, 114, 88, 7);
+    ctx.fillRect(298, 113, 108, 7);
+    ctx.fillStyle = 'rgba(135,172,235,0.28)';
+    ctx.fillRect(210, 62, 92, 22);
+  } else {
+    // 暗调展厅：极简暗黑穹顶 + 顶部锐利白光带 + 两侧冷暖轮廓反光板
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0.00, '#272d3a');
+    g.addColorStop(0.45, '#11141c');
+    g.addColorStop(0.52, '#28303e');
+    g.addColorStop(1.00, '#090b10');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(48, 16, 416, 26);
+    ctx.fillStyle = '#dbeafe';
+    ctx.fillRect(16, 76, 150, 24);
+    ctx.fillStyle = '#fff3d6';
+    ctx.fillRect(320, 76, 170, 24);
+  }
+
+  const eqTex = new THREE.CanvasTexture(c);
+  eqTex.mapping = THREE.EquirectangularReflectionMapping;
+  eqTex.colorSpace = THREE.SRGBColorSpace;
+  const rt = pmremGenerator.fromEquirectangular(eqTex);
+  eqTex.dispose();
+  envCache[mode] = rt.texture;
+  return rt.texture;
+}
+
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x222630, 0.7);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+keyLight.position.set(6, 9, 6);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 25;
+const d = 3.8;
+keyLight.shadow.camera.left = -d;
+keyLight.shadow.camera.right = d;
+keyLight.shadow.camera.top = d;
+keyLight.shadow.camera.bottom = -d;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x9ec5fe, 1.0);
+rimLight.position.set(-7, 5, -6);
+scene.add(rimLight);
+
+// 地面展台
+const floorGeo = new THREE.CircleGeometry(30, 64);
+const floorMat = new THREE.MeshStandardMaterial({
+  color: 0x161922,
+  roughness: 0.35,
+  metalness: 0.15
+});
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// 展台柔和光环
+const ringGeo = new THREE.RingGeometry(2.9, 2.95, 64);
+const ringMat = new THREE.MeshBasicMaterial({
+  color: 0xf59e0b,
+  transparent: true,
+  opacity: 0.28,
+  side: THREE.DoubleSide
+});
+const floorRing = new THREE.Mesh(ringGeo, ringMat);
+floorRing.rotation.x = -Math.PI / 2;
+floorRing.position.y = 0.004;
+scene.add(floorRing);
+
+// 车底柔和接触阴影贴图（让实车牢牢贴地，杜绝飘浮感）
+function createContactShadowTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+  const g1 = ctx.createRadialGradient(256, 128, 30, 256, 128, 240);
+  g1.addColorStop(0.0, 'rgba(10, 14, 22, 0.72)');
+  g1.addColorStop(0.58, 'rgba(10, 14, 22, 0.45)');
+  g1.addColorStop(0.84, 'rgba(10, 14, 22, 0.14)');
+  g1.addColorStop(1.0, 'rgba(10, 14, 22, 0.0)');
+  ctx.save();
+  ctx.scale(1.0, 0.50);
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const contactShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(5.65, 2.75),
+  new THREE.MeshBasicMaterial({ map: createContactShadowTex(), transparent: true, depthWrite: false, opacity: 0.78 })
+);
+contactShadow.rotation.x = -Math.PI / 2;
+contactShadow.position.set(0.06, 0.006, 0);
+scene.add(contactShadow);
+
+/* ============================================================
+   4. 材质系统（车身改色膜 + 可独立贴黑部位）
+   ============================================================ */
+function createWrapMaterial() {
+  return new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#cdc3b1'),
+    metalness: 0.55,
+    roughness: 0.22,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    reflectivity: 0.9,
+    envMapIntensity: 1.35
+  });
+}
+
+const bodyPaintMat = createWrapMaterial();
+const blackTrimMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0e1014,
+  metalness: 0.2,
+  roughness: 0.12,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.06,
+  envMapIntensity: 1.2
+});
+
+// 各独立部位的材质（跟随车身或切换为贴黑材质）
+const partMaterials = {
+  roof: createWrapMaterial(),
+  mirrors: createWrapMaterial(),
+  hood: createWrapMaterial(),
+  spoiler: createWrapMaterial(),
+  frontLip: new THREE.MeshPhysicalMaterial({ color: 0x2a2d34, metalness: 0.35, roughness: 0.35, clearcoat: 0.4 }),
+  sideSkirts: new THREE.MeshPhysicalMaterial({ color: 0x2a2d34, metalness: 0.35, roughness: 0.35, clearcoat: 0.4 }),
+  rearDiffuser: new THREE.MeshPhysicalMaterial({ color: 0x262930, metalness: 0.3, roughness: 0.4, clearcoat: 0.3 }),
+  windowTrim: new THREE.MeshPhysicalMaterial({ color: 0xcbd2db, metalness: 0.92, roughness: 0.16, clearcoat: 0.8 }),
+  badges: new THREE.MeshPhysicalMaterial({ color: 0xdce2ea, metalness: 0.95, roughness: 0.14 })
+};
+
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0b1018,
+  metalness: 0.1,
+  roughness: 0.05,
+  transmission: 0.32,
+  transparent: true,
+  opacity: 0.78,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.04,
+  envMapIntensity: 1.6
+});
+
+const darkPlasticMat = new THREE.MeshStandardMaterial({
+  color: 0x16181d,
+  roughness: 0.58,
+  metalness: 0.1
+});
+
+const drlMat = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  emissive: 0xe8f4ff,
+  emissiveIntensity: 2.2,
+  roughness: 0.1
+});
+
+const headlightMat = new THREE.MeshStandardMaterial({
+  color: 0xdbeafe,
+  emissive: 0x93c5fd,
+  emissiveIntensity: 1.4,
+  roughness: 0.1
+});
+
+const taillightMat = new THREE.MeshPhysicalMaterial({
+  color: 0xcc1118,
+  emissive: 0xff1e27,
+  emissiveIntensity: 1.6,
+  roughness: 0.12,
+  clearcoat: 1.0,
+  transparent: true,
+  opacity: 0.96
+});
+
+const taillightLensMat = new THREE.MeshPhysicalMaterial({
+  color: 0x55080b,
+  roughness: 0.08,
+  metalness: 0.1,
+  clearcoat: 1.0,
+  transparent: true,
+  opacity: 0.35
+});
+
+// 轮毂与刹车材质
+const wheelFaceMat = new THREE.MeshPhysicalMaterial({
+  color: 0xdce2ea,
+  metalness: 0.92,
+  roughness: 0.16,
+  clearcoat: 0.85,
+  envMapIntensity: 1.45
+});
+
+const wheelInnerMat = new THREE.MeshPhysicalMaterial({
+  color: 0x20242c,
+  metalness: 0.65,
+  roughness: 0.28,
+  clearcoat: 0.5
+});
+
+const tireMat = new THREE.MeshStandardMaterial({
+  color: 0x17181c,
+  roughness: 0.82,
+  metalness: 0.05
+});
+
+const brakeDiscMat = new THREE.MeshStandardMaterial({
+  color: 0x8e959e,
+  metalness: 0.88,
+  roughness: 0.32
+});
+
+const caliperMat = new THREE.MeshPhysicalMaterial({
+  color: 0xbcc3cc,
+  metalness: 0.85,
+  roughness: 0.26,
+  clearcoat: 0.5
+});
+
+/* ============================================================
+   5 & 6. 高精度 Blender 3D 车模加载 (30,000 面双曲率 2025款极氪001 + 21寸双芒星 + 新能源绿牌)
+   ============================================================ */
+// Static GLB loaded directly from ./assets/zeekr001_2025.glb (cached offline by sw.js)
+const carGroup = new THREE.Group();
+scene.add(carGroup);
+let builtinCarRoot = null;
+let customGlbRoot = null;
+
+// 补充精美辅助材质（亮黑饰件、深灰内饰、浅棕运动座椅、尾杠红反光雾灯）
+const glossBlackMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0b0d11,
+  metalness: 0.22,
+  roughness: 0.08,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.04,
+  envMapIntensity: 1.45
+});
+
+const interiorMat = new THREE.MeshStandardMaterial({
+  color: 0x161920,
+  roughness: 0.78,
+  metalness: 0.05
+});
+
+const interiorTanMat = new THREE.MeshStandardMaterial({
+  color: 0x6b5642,
+  roughness: 0.68,
+  metalness: 0.05
+});
+
+const rearReflectorMat = new THREE.MeshPhysicalMaterial({
+  color: 0xcc141c,
+  emissive: 0xaa0c12,
+  emissiveIntensity: 0.9,
+  roughness: 0.14,
+  clearcoat: 0.9
+});
+
+// 国标 GA 36-2018 中国小型新能源汽车专用号牌 (480mm × 140mm, 2px=1mm)
+// 采用国标等宽圆角方体字形绘制（杜绝跨系统字体回退失真）+ 标准白绿渐变 + 正版圆形电插头专用标志 + 固封螺丝帽
+function drawGA36Char(ctx, ch, cx, cy, w, h) {
+  const hw = w / 2, hh = h / 2;
+  const x0 = cx - hw, x1 = cx + hw, y0 = cy - hh, y1 = cy + hh;
+  const ym = cy, r = Math.min(w * 0.24, 18);
+
+  ctx.save();
+  ctx.lineWidth = Math.max(15, w * 0.235);
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+
+  const rrRect = (ax, ay, bx, by, rad) => {
+    ctx.moveTo(ax + rad, ay);
+    ctx.lineTo(bx - rad, ay);
+    ctx.quadraticCurveTo(bx, ay, bx, ay + rad);
+    ctx.lineTo(bx, by - rad);
+    ctx.quadraticCurveTo(bx, by, bx - rad, by);
+    ctx.lineTo(ax + rad, by);
+    ctx.quadraticCurveTo(ax, by, ax, by - rad);
+    ctx.lineTo(ax, ay + rad);
+    ctx.quadraticCurveTo(ax, ay, ax + rad, ay);
+    ctx.closePath();
+  };
+
+  switch (ch) {
+    case '0':
+      rrRect(x0, y0, x1, y1, r);
+      break;
+    case '1':
+      ctx.moveTo(cx - w * 0.26, y0 + h * 0.14);
+      ctx.lineTo(cx + w * 0.04, y0);
+      ctx.lineTo(cx + w * 0.04, y1);
+      ctx.moveTo(cx - w * 0.26, y1);
+      ctx.lineTo(cx + w * 0.30, y1);
+      break;
+    case '2':
+      ctx.moveTo(x0, y0 + h * 0.22);
+      ctx.quadraticCurveTo(x0, y0, cx, y0);
+      ctx.quadraticCurveTo(x1, y0, x1, y0 + h * 0.22);
+      ctx.quadraticCurveTo(x1, ym, x0 + w * 0.04, y1 - h * 0.06);
+      ctx.lineTo(x0, y1);
+      ctx.lineTo(x1 + 2, y1);
+      break;
+    case '3':
+      ctx.moveTo(x0, y0 + h * 0.16);
+      ctx.quadraticCurveTo(x0, y0, cx, y0);
+      ctx.quadraticCurveTo(x1, y0, x1, y0 + h * 0.22);
+      ctx.quadraticCurveTo(x1, ym - 4, cx - w * 0.08, ym - 2);
+      ctx.moveTo(cx - w * 0.08, ym - 2);
+      ctx.quadraticCurveTo(x1, ym, x1, y1 - h * 0.22);
+      ctx.quadraticCurveTo(x1, y1, cx, y1);
+      ctx.quadraticCurveTo(x0, y1, x0, y1 - h * 0.18);
+      break;
+    case '4':
+      ctx.moveTo(x1 - w * 0.14, y1);
+      ctx.lineTo(x1 - w * 0.14, y0);
+      ctx.lineTo(x0, ym + h * 0.14);
+      ctx.lineTo(x1 + 4, ym + h * 0.14);
+      break;
+    case '5':
+      ctx.moveTo(x1, y0);
+      ctx.lineTo(x0 + 2, y0);
+      ctx.lineTo(x0, ym - h * 0.04);
+      ctx.lineTo(cx + w * 0.12, ym - h * 0.04);
+      ctx.quadraticCurveTo(x1, ym - h * 0.04, x1, ym + h * 0.22);
+      ctx.quadraticCurveTo(x1, y1, cx, y1);
+      ctx.quadraticCurveTo(x0, y1, x0, y1 - h * 0.16);
+      break;
+    case '6':
+      ctx.moveTo(x1 - w * 0.04, y0 + h * 0.14);
+      ctx.quadraticCurveTo(x1 - w * 0.06, y0, cx, y0);
+      ctx.quadraticCurveTo(x0, y0, x0, y0 + h * 0.24);
+      ctx.lineTo(x0, y1 - h * 0.24);
+      ctx.quadraticCurveTo(x0, y1, cx, y1);
+      ctx.quadraticCurveTo(x1, y1, x1, y1 - h * 0.22);
+      ctx.quadraticCurveTo(x1, ym - h * 0.02, cx, ym - h * 0.02);
+      ctx.lineTo(x0, ym - h * 0.02);
+      break;
+    case '7':
+      ctx.moveTo(x0 - 2, y0);
+      ctx.lineTo(x1, y0);
+      ctx.lineTo(cx - w * 0.08, y1);
+      break;
+    case '8':
+      rrRect(x0 + 2, y0, x1 - 2, ym - 2, r * 0.85);
+      rrRect(x0, ym - 2, x1, y1, r * 0.9);
+      break;
+    case '9':
+      ctx.moveTo(x0 + w * 0.04, y1 - h * 0.14);
+      ctx.quadraticCurveTo(x0 + w * 0.06, y1, cx, y1);
+      ctx.quadraticCurveTo(x1, y1, x1, y1 - h * 0.24);
+      ctx.lineTo(x1, y0 + h * 0.24);
+      ctx.quadraticCurveTo(x1, y0, cx, y0);
+      ctx.quadraticCurveTo(x0, y0, x0, y0 + h * 0.22);
+      ctx.quadraticCurveTo(x0, ym + h * 0.02, cx, ym + h * 0.02);
+      ctx.lineTo(x1, ym + h * 0.02);
+      break;
+    case 'A':
+      ctx.moveTo(x0, y1);
+      ctx.lineTo(cx - w * 0.07, y0);
+      ctx.lineTo(cx + w * 0.07, y0);
+      ctx.lineTo(x1, y1);
+      ctx.moveTo(x0 + w * 0.14, ym + h * 0.16);
+      ctx.lineTo(x1 - w * 0.14, ym + h * 0.16);
+      break;
+    case 'B':
+      ctx.moveTo(x0, y1); ctx.lineTo(x0, y0);
+      ctx.lineTo(cx + w * 0.18, y0);
+      ctx.quadraticCurveTo(x1 - 2, y0, x1 - 2, y0 + h * 0.22);
+      ctx.quadraticCurveTo(x1 - 2, ym - 2, cx + w * 0.12, ym - 2);
+      ctx.lineTo(x0, ym - 2);
+      ctx.moveTo(cx + w * 0.14, ym - 2);
+      ctx.quadraticCurveTo(x1, ym - 2, x1, y1 - h * 0.22);
+      ctx.quadraticCurveTo(x1, y1, cx + w * 0.18, y1);
+      ctx.lineTo(x0, y1);
+      break;
+    case 'C':
+      ctx.moveTo(x1, y0 + h * 0.22);
+      ctx.quadraticCurveTo(x1, y0, cx, y0);
+      ctx.quadraticCurveTo(x0, y0, x0, y0 + h * 0.22);
+      ctx.lineTo(x0, y1 - h * 0.22);
+      ctx.quadraticCurveTo(x0, y1, cx, y1);
+      ctx.quadraticCurveTo(x1, y1, x1, y1 - h * 0.22);
+      break;
+    case 'D':
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(cx + w * 0.10, y0);
+      ctx.quadraticCurveTo(x1, y0, x1, y0 + h * 0.26);
+      ctx.lineTo(x1, y1 - h * 0.26);
+      ctx.quadraticCurveTo(x1, y1, cx + w * 0.10, y1);
+      ctx.lineTo(x0, y1);
+      ctx.closePath();
+      break;
+    case 'E':
+      ctx.moveTo(x1, y0); ctx.lineTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1);
+      ctx.moveTo(x0, ym); ctx.lineTo(x1 - w * 0.12, ym);
+      break;
+    case 'F':
+      ctx.moveTo(x1, y0); ctx.lineTo(x0, y0); ctx.lineTo(x0, y1);
+      ctx.moveTo(x0, ym); ctx.lineTo(x1 - w * 0.12, ym);
+      break;
+    case 'G':
+      ctx.moveTo(x1, y0 + h * 0.20);
+      ctx.quadraticCurveTo(x1, y0, cx, y0);
+      ctx.quadraticCurveTo(x0, y0, x0, y0 + h * 0.22);
+      ctx.lineTo(x0, y1 - h * 0.22);
+      ctx.quadraticCurveTo(x0, y1, cx, y1);
+      ctx.quadraticCurveTo(x1, y1, x1, y1 - h * 0.20);
+      ctx.lineTo(x1, ym + h * 0.04);
+      ctx.lineTo(cx + w * 0.02, ym + h * 0.04);
+      break;
+    case 'H':
+      ctx.moveTo(x0, y0); ctx.lineTo(x0, y1);
+      ctx.moveTo(x1, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x0, ym); ctx.lineTo(x1, ym);
+      break;
+    case 'J':
+      ctx.moveTo(x1 - w * 0.05, y0);
+      ctx.lineTo(x1 - w * 0.05, y1 - h * 0.22);
+      ctx.quadraticCurveTo(x1 - w * 0.05, y1, cx, y1);
+      ctx.quadraticCurveTo(x0, y1, x0, y1 - h * 0.22);
+      break;
+    case 'K':
+      ctx.moveTo(x0, y0); ctx.lineTo(x0, y1);
+      ctx.moveTo(x1, y0); ctx.lineTo(x0 + w * 0.06, ym + h * 0.06);
+      ctx.moveTo(x0 + w * 0.28, ym - h * 0.04); ctx.lineTo(x1, y1);
+      break;
+    case 'L':
+      ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1);
+      break;
+    case 'M':
+      ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(cx, ym + h * 0.05); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1);
+      break;
+    case 'N':
+      ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, y0);
+      break;
+    case 'P':
+      ctx.moveTo(x0, y1); ctx.lineTo(x0, y0);
+      ctx.lineTo(cx + w * 0.16, y0);
+      ctx.quadraticCurveTo(x1, y0, x1, y0 + h * 0.25);
+      ctx.quadraticCurveTo(x1, ym + h * 0.04, cx + w * 0.16, ym + h * 0.04);
+      ctx.lineTo(x0, ym + h * 0.04);
+      break;
+    case 'Q':
+      rrRect(x0, y0, x1, y1, r);
+      ctx.moveTo(cx + w * 0.08, ym + h * 0.20);
+      ctx.lineTo(x1 + w * 0.08, y1 + h * 0.04);
+      break;
+    case 'R':
+      ctx.moveTo(x0, y1); ctx.lineTo(x0, y0);
+      ctx.lineTo(cx + w * 0.16, y0);
+      ctx.quadraticCurveTo(x1, y0, x1, y0 + h * 0.24);
+      ctx.quadraticCurveTo(x1, ym + h * 0.02, cx + w * 0.16, ym + h * 0.02);
+      ctx.lineTo(x0, ym + h * 0.02);
+      ctx.moveTo(cx + w * 0.06, ym + h * 0.02);
+      ctx.lineTo(x1, y1);
+      break;
+    case 'S':
+      ctx.moveTo(x1, y0 + h * 0.18);
+      ctx.quadraticCurveTo(x1, y0, cx, y0);
+      ctx.quadraticCurveTo(x0, y0, x0, y0 + h * 0.22);
+      ctx.quadraticCurveTo(x0, ym - 4, cx, ym);
+      ctx.quadraticCurveTo(x1, ym + 4, x1, y1 - h * 0.22);
+      ctx.quadraticCurveTo(x1, y1, cx, y1);
+      ctx.quadraticCurveTo(x0, y1, x0, y1 - h * 0.18);
+      break;
+    case 'T':
+      ctx.moveTo(x0 - 4, y0); ctx.lineTo(x1 + 4, y0);
+      ctx.moveTo(cx, y0); ctx.lineTo(cx, y1);
+      break;
+    case 'U':
+      ctx.moveTo(x0, y0); ctx.lineTo(x0, y1 - h * 0.24);
+      ctx.quadraticCurveTo(x0, y1, cx, y1);
+      ctx.quadraticCurveTo(x1, y1, x1, y1 - h * 0.24);
+      ctx.lineTo(x1, y0);
+      break;
+    case 'V':
+      ctx.moveTo(x0, y0); ctx.lineTo(cx, y1); ctx.lineTo(x1, y0);
+      break;
+    case 'W':
+      ctx.moveTo(x0, y0); ctx.lineTo(x0 + w * 0.24, y1); ctx.lineTo(cx, ym); ctx.lineTo(x1 - w * 0.24, y1); ctx.lineTo(x1, y0);
+      break;
+    case 'X':
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x1, y0); ctx.lineTo(x0, y1);
+      break;
+    case 'Y':
+      ctx.moveTo(x0, y0); ctx.lineTo(cx, ym); ctx.lineTo(x1, y0);
+      ctx.moveTo(cx, ym); ctx.lineTo(cx, y1);
+      break;
+    case 'Z':
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1);
+      break;
+    default:
+      // 回退为窄体粗黑字形
+      ctx.translate(cx, cy);
+      ctx.scale(0.68, 1.0);
+      ctx.font = '800 172px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, 0, 4);
+      ctx.restore();
+      return;
+  }
+
+  // 轻微金属冲压高光底影 + 纯黑压印字
+  ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+  ctx.save();
+  ctx.translate(-1.2, -1.2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = '#111417';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function createChinaGreenPlateTexture(plateText) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 960;
+  canvas.height = 280;
+  const ctx = canvas.getContext('2d');
+
+  // 1. 铝板圆角外轮廓底色（白绿渐进式反光膜：上1/3纯白，中段淡翠绿，底部国标祖母绿）
+  ctx.clearRect(0, 0, 960, 280);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(2, 2, 956, 276, 22);
+  ctx.clip();
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 280);
+  grad.addColorStop(0.00, '#fbfdfb');
+  grad.addColorStop(0.28, '#f2faf3');
+  grad.addColorStop(0.52, '#c5ecd0');
+  grad.addColorStop(0.76, '#7cd48f');
+  grad.addColorStop(1.00, '#2bb24c');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 960, 280);
+
+  // 极细防伪反光膜微斜纹（还原真实3M车牌反光膜质感）
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 2;
+  for (let x = -280; x < 1240; x += 28) {
+    ctx.beginPath();
+    ctx.moveTo(x, 280);
+    ctx.lineTo(x + 280, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 2. 金属切边外框 + 国标内缩 5mm 压印黑色圆角线框（宽3mm）
+  ctx.beginPath();
+  ctx.roundRect(3, 3, 954, 274, 22);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#cfd7d1';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.roundRect(12, 12, 936, 256, 16);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#15181c';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.roundRect(16, 16, 928, 248, 13);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.stroke();
+
+  // 3. 四角国标固封螺丝帽（拉丝银灰质感，低调真实）
+  [[218, 28], [742, 28], [218, 252], [742, 252]].forEach(([sx, sy]) => {
+    const sg = ctx.createRadialGradient(sx - 2, sy - 2, 1, sx, sy, 9);
+    sg.addColorStop(0, '#eef2f6');
+    sg.addColorStop(0.65, '#9aa4b0');
+    sg.addColorStop(1, '#5d6672');
+    ctx.beginPath();
+    ctx.arc(sx, sy, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(20,24,28,0.45)';
+    ctx.stroke();
+  });
+
+  // 4. 解析车牌字符（默认 浙A·D00188）
+  const clean = (plateText || '浙A·D00188').trim().toUpperCase().replace(/\s+/g, '');
+  const prov = clean[0] || '浙';
+  const city = clean[1] || 'A';
+  const serial = (clean.slice(2).replace(/^[·•\-\.]/, '') || 'D00188').slice(0, 6);
+
+  // 5. 省级汉字（国标仿黑窄体冲压效果，高172px）
+  ctx.save();
+  ctx.translate(86, 146);
+  ctx.scale(0.82, 1.06);
+  ctx.font = '700 144px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "SimHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.fillText(prov, -1.5, -1.5);
+  ctx.fillStyle = '#111417';
+  ctx.fillText(prov, 0, 0);
+  ctx.restore();
+
+  // 6. 发牌机关代号（国标 GA-36 等宽方体字母）
+  drawGA36Char(ctx, city, 198, 142, 74, 158);
+
+  // 7. 国标 GA 36-2018 新能源汽车专用圆形电插头徽标（非闪电！）
+  ctx.save();
+  ctx.translate(284, 142);
+  // 白色柔和外晕圈
+  ctx.beginPath();
+  ctx.arc(0, 0, 29, 0, Math.PI * 2);
+  ctx.fillStyle = '#f8fcf9';
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = '#009341';
+  ctx.stroke();
+
+  // 左侧国标绿 C 形半圆环（代表新能源“e”环绕电插头）
+  ctx.beginPath();
+  ctx.arc(0, 0, 21, Math.PI * 0.22, Math.PI * 1.78, false);
+  ctx.lineWidth = 7.5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#009341';
+  ctx.stroke();
+
+  // 右侧水平电插头主体 + 双平行插脚
+  ctx.fillStyle = '#009341';
+  ctx.beginPath();
+  ctx.roundRect(-8, -10.5, 14, 21, [9, 2, 2, 9]);
+  ctx.fill();
+  // 左侧电源尾线连接左弧
+  ctx.fillRect(-19, -2.5, 12, 5);
+  // 两个平行金属插脚（指向右侧）
+  ctx.fillRect(6, -7.5, 11, 4.2);
+  ctx.fillRect(6, 3.3, 11, 4.2);
+  ctx.restore();
+
+  // 8. 6位新能源序号（国标 GA-36 等宽圆角方体字形，完美对齐）
+  const startX = 368;
+  const stepX = 103.5;
+  serial.split('').forEach((ch, idx) => {
+    drawGA36Char(ctx, ch, startX + idx * stepX, 142, 74, 158);
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+const initialPlateTex = createChinaGreenPlateTexture('浙A·D00188');
+const plateMat = new THREE.MeshPhysicalMaterial({
+  map: initialPlateTex,
+  emissive: new THREE.Color('#ffffff'),
+  emissiveMap: initialPlateTex,
+  emissiveIntensity: 0.14,
+  roughness: 0.36,
+  metalness: 0.04,
+  clearcoat: 0.24,
+  clearcoatRoughness: 0.18,
+  envMapIntensity: 0.45,
+  side: THREE.DoubleSide
+});
+
+// 官方 2025款极氪001 材质注册表（完整保留原厂烘焙 AO / 法线 / 刹车盘 / 车灯贴图！）
+const matReg = {
+  body: [],
+  roof: [],
+  mirrors: [],
+  hood: [],
+  spoiler: [],
+  handles: [],
+  frontChin: [],
+  sideSkirts: [],
+  rearLip: [],
+  skirtsTrim: [],
+  windowTrim: [],
+  frontLip: [],
+  rearDiffuser: [],
+  badges: [],
+  rearReflex: [],
+  wheelFace: [],
+  wheelFaceSec: [],
+  wheelInner: [],
+  caliper: [],
+  taillightGlass: [],
+  taillightLed: [],
+  taillightLogo: [],
+  drl: [],
+  glassFront: [],
+  glassPrivacy: []
+};
+
+function upgradeToStandard(orig, opts = {}) {
+  const m = new THREE.MeshStandardMaterial({
+    color: orig.color ? orig.color.clone() : new THREE.Color(0xffffff),
+    map: opts.keepMap ? (orig.map || null) : null,
+    normalMap: opts.keepNormal ? (orig.normalMap || null) : null,
+    aoMap: opts.keepAO ? (orig.aoMap || null) : null,
+    aoMapIntensity: opts.aoIntensity ?? 0.55,
+    metalness: opts.metalness ?? (orig.metalness ?? 0.2),
+    roughness: opts.roughness ?? (orig.roughness ?? 0.3),
+    envMapIntensity: opts.envMapIntensity ?? 1.2
+  });
+  if (m.aoMap) m.aoMap.channel = 0;
+  if (opts.emissive !== undefined) {
+    m.emissive = new THREE.Color(opts.emissive);
+    m.emissiveIntensity = opts.emissiveIntensity ?? 1.0;
+  }
+  return m;
+}
+
+function upgradeToPhysical(orig, opts = {}) {
+  const m = new THREE.MeshPhysicalMaterial({
+    color: orig.color ? orig.color.clone() : new THREE.Color(0xffffff),
+    map: opts.keepMap ? (orig.map || null) : null,
+    normalMap: opts.keepNormal ? (orig.normalMap || null) : null,
+    aoMap: opts.keepAO ? (orig.aoMap || null) : null,
+    aoMapIntensity: opts.aoIntensity ?? 0.58,
+    metalness: opts.metalness ?? (orig.metalness ?? 0.2),
+    roughness: opts.roughness ?? (orig.roughness ?? 0.2),
+    clearcoat: opts.clearcoat ?? 0.0,
+    clearcoatRoughness: opts.clearcoatRoughness ?? 0.08,
+    envMapIntensity: opts.envMapIntensity ?? 1.25,
+    transparent: opts.transparent ?? orig.transparent ?? false,
+    opacity: opts.opacity ?? orig.opacity ?? 1.0,
+    depthWrite: opts.depthWrite ?? true,
+    side: opts.side ?? THREE.FrontSide
+  });
+  if (m.aoMap) m.aoMap.channel = 0;
+  if (opts.emissive !== undefined) {
+    m.emissive = new THREE.Color(opts.emissive);
+    m.emissiveIntensity = opts.emissiveIntensity ?? 1.0;
+  }
+  return m;
+}
+
+const gltfLoader = new GLTFLoader();
+
+function loadBuiltinZeekrModel() {
+  const t0 = performance.now();
+  const loadingTextEl = document.getElementById('loadingText');
+  try {
+    gltfLoader.load('./assets/zeekr001_2025.glb', gltf => {
+      try {
+      builtinCarRoot = gltf.scene;
+      Object.keys(matReg).forEach(k => { matReg[k].length = 0; });
+      const upgradedCache = new Map();
+
+      builtinCarRoot.traverse(obj => {
+        if (!obj.isMesh) return;
+        const orig = obj.material;
+        const mName = orig && orig.name ? orig.name : '';
+
+        const isMainCaster = mName.startsWith('paint_') || mName === 'tire_rubber';
+        obj.castShadow = isMainCaster;
+        obj.receiveShadow = true;
+
+        // 中国新能源渐变绿牌（前后实时动态纹理）
+        if (mName === 'plate_front' || mName === 'plate_rear') {
+          obj.material = plateMat;
+          obj.castShadow = false;
+          return;
+        }
+
+        if (upgradedCache.has(orig)) {
+          obj.material = upgradedCache.get(orig);
+          if (mName.includes('glass')) obj.castShadow = false;
+          return;
+        }
+
+        let mat = orig;
+        if (mName === 'paint_main_a2' || mName === 'paint_main_body') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.56, clearcoat: 1.0 });
+          matReg.body.push(mat);
+        } else if (mName === 'paint_roof') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.56, clearcoat: 1.0 });
+          matReg.roof.push(mat);
+        } else if (mName === 'paint_mirrors') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.50, clearcoat: 1.0 });
+          matReg.mirrors.push(mat);
+        } else if (mName === 'paint_hood_a2' || mName === 'paint_hood_body') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.52, clearcoat: 1.0 });
+          matReg.hood.push(mat);
+        } else if (mName === 'paint_spoiler') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.52, clearcoat: 1.0 });
+          matReg.spoiler.push(mat);
+        } else if (mName === 'paint_handles') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.45, clearcoat: 1.0 });
+          matReg.handles.push(mat);
+        } else if (mName === 'paint_front_chin') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.56, clearcoat: 1.0 });
+          matReg.frontChin.push(mat);
+        } else if (mName === 'paint_rocker_skirt') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.56, clearcoat: 1.0 });
+          matReg.sideSkirts.push(mat);
+        } else if (mName === 'paint_rear_lip') {
+          mat = upgradeToPhysical(orig, { keepAO: true, aoIntensity: 0.56, clearcoat: 1.0 });
+          matReg.rearLip.push(mat);
+        } else if (mName === 'trim_skirts') {
+          mat = upgradeToPhysical(orig, { clearcoat: 0.9, roughness: 0.14 });
+          matReg.skirtsTrim.push(mat);
+        } else if (mName === 'trim_window') {
+          mat = upgradeToPhysical(orig, { clearcoat: 0.9, roughness: 0.14 });
+          matReg.windowTrim.push(mat);
+        } else if (mName === 'trim_front') {
+          mat = upgradeToPhysical(orig, { clearcoat: 0.65, roughness: 0.22 });
+          matReg.frontLip.push(mat);
+        } else if (mName === 'trim_diffuser') {
+          mat = upgradeToPhysical(orig, { clearcoat: 0.65, roughness: 0.20 });
+          matReg.rearDiffuser.push(mat);
+        } else if (mName === 'trim_badges') {
+          mat = upgradeToPhysical(orig, { metalness: 0.96, roughness: 0.12, clearcoat: 0.85, envMapIntensity: 1.5 });
+          matReg.badges.push(mat);
+        } else if (mName === 'rear_reflex_2025') {
+          mat = upgradeToPhysical(orig, { metalness: 0.15, roughness: 0.14, clearcoat: 1.0, emissive: '#b91c1c', emissiveIntensity: 0.42 });
+          matReg.rearReflex.push(mat);
+        } else if (mName === 'wheel_face') {
+          mat = upgradeToPhysical(orig, { metalness: 0.94, roughness: 0.15, clearcoat: 0.85, envMapIntensity: 1.55 });
+          matReg.wheelFace.push(mat);
+        } else if (mName === 'wheel_face_secondary') {
+          mat = upgradeToPhysical(orig, { metalness: 0.94, roughness: 0.15, clearcoat: 0.85, envMapIntensity: 1.55 });
+          matReg.wheelFaceSec.push(mat);
+        } else if (mName === 'wheel_inner') {
+          mat = upgradeToPhysical(orig, { metalness: 0.35, roughness: 0.18, clearcoat: 0.85, envMapIntensity: 1.3 });
+          matReg.wheelInner.push(mat);
+        } else if (mName === 'brake_caliper') {
+          mat = upgradeToStandard(orig, { keepMap: true, metalness: 0.72, roughness: 0.32, envMapIntensity: 1.25 });
+          matReg.caliper.push(mat);
+        } else if (mName === 'brake_rotor') {
+          mat = upgradeToStandard(orig, { keepMap: true, metalness: 0.90, roughness: 0.26, envMapIntensity: 1.35 });
+        } else if (mName === 'tire_rubber') {
+          mat = upgradeToStandard(orig, { keepMap: true, keepNormal: true, metalness: 0.02, roughness: 0.78, envMapIntensity: 0.6 });
+        } else if (mName === 'glass_front') {
+          mat = upgradeToPhysical(orig, { transparent: true, opacity: 0.52, metalness: 0.12, roughness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 1.75, depthWrite: false, side: THREE.DoubleSide });
+          mat.color.set('#0e1722');
+          obj.castShadow = false;
+          matReg.glassFront.push(mat);
+        } else if (mName === 'glass_privacy') {
+          mat = upgradeToPhysical(orig, { transparent: true, opacity: 0.84, metalness: 0.12, roughness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 1.75, depthWrite: false, side: THREE.DoubleSide });
+          mat.color.set('#090e14');
+          obj.castShadow = false;
+          matReg.glassPrivacy.push(mat);
+        } else if (mName === 'headlight_glass') {
+          mat = upgradeToPhysical(orig, { transparent: true, opacity: 0.16, metalness: 0.05, roughness: 0.03, clearcoat: 1.0, envMapIntensity: 1.9, depthWrite: false, side: THREE.DoubleSide });
+          mat.color.set('#eef6ff');
+          obj.castShadow = false;
+        } else if (mName === 'taillight_glass') {
+          mat = upgradeToPhysical(orig, { transparent: true, opacity: 0.32, metalness: 0.08, roughness: 0.04, clearcoat: 1.0, envMapIntensity: 1.7, depthWrite: false, side: THREE.DoubleSide });
+          mat.color.set('#5c070b');
+          obj.castShadow = false;
+          matReg.taillightGlass.push(mat);
+        } else if (mName === 'taillight_led') {
+          mat = upgradeToStandard(orig, { metalness: 0.15, roughness: 0.18, emissive: '#e11d25', emissiveIntensity: 1.35 });
+          mat.color.set('#b91c1c');
+          matReg.taillightLed.push(mat);
+        } else if (mName === 'taillight_logo') {
+          mat = upgradeToStandard(orig, { metalness: 0.25, roughness: 0.18, emissive: '#ffffff', emissiveIntensity: 1.15 });
+          mat.color.set('#f8fafc');
+          matReg.taillightLogo.push(mat);
+        } else if (mName === 'drl_white') {
+          mat = upgradeToStandard(orig, { metalness: 0.05, roughness: 0.10, emissive: '#eef6ff', emissiveIntensity: 1.85 });
+          mat.color.set('#ffffff');
+          matReg.drl.push(mat);
+        } else if (mName === 'lights_atlas') {
+          mat = upgradeToStandard(orig, { keepMap: true, metalness: 0.35, roughness: 0.20, envMapIntensity: 1.3 });
+        } else if (mName === 'gloss_black') {
+          mat = upgradeToPhysical(orig, { metalness: 0.18, roughness: 0.12, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.35 });
+          mat.color.set('#0e1015');
+        } else if (mName === 'satin_black') {
+          mat = upgradeToStandard(orig, { metalness: 0.10, roughness: 0.44, envMapIntensity: 0.95 });
+          mat.color.set('#1a1d23');
+        } else if (mName === 'matte_black') {
+          mat = upgradeToStandard(orig, { metalness: 0.05, roughness: 0.68, envMapIntensity: 0.7 });
+          mat.color.set('#14161b');
+        } else if (mName === 'chrome_metal' || mName === 'lamp_silver') {
+          mat = upgradeToStandard(orig, { metalness: 0.92, roughness: 0.16, envMapIntensity: 1.45 });
+        }
+
+        upgradedCache.set(orig, mat);
+        obj.material = mat;
+      });
+
+      carGroup.add(builtinCarRoot);
+      syncMaterials();
+      const ov = document.getElementById('loadingOverlay');
+      ov.classList.add('hidden');
+      ov.style.display = 'none';
+      renderer.render(scene, camera);
+      console.log('[Zeekr001] Official 2025 Zeekr 001 ready in', Math.round(performance.now() - t0), 'ms');
+      startAnimLoop();
+      } catch (cbErr) {
+        console.error('[Zeekr001] onLoad error:', cbErr);
+        document.getElementById('loadingText').textContent = '3D 渲染初始化异常：' + cbErr.message;
+      }
+    }, xhr => {
+      if (xhr && xhr.total > 0 && loadingTextEl) {
+        const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+        loadingTextEl.textContent = `正在加载 2025款极氪001 1:1 3D 车模 (${pct}%)...`;
+      }
+    }, err => {
+      console.error('GLB load error:', err);
+      if (loadingTextEl) loadingTextEl.textContent = '3D 模型加载失败：' + (err?.message || '请刷新重试');
+    });
+  } catch (err) {
+    console.error('GLB init error:', err);
+    document.getElementById('loadingText').textContent = '3D 模型解压失败：' + err.message;
+  }
+}
+
+// 支持用户导入自有外部 .glb / .gltf 车模
+document.getElementById('glbInput').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  gltfLoader.load(url, gltf => {
+    if (customGlbRoot) carGroup.remove(customGlbRoot);
+    customGlbRoot = gltf.scene;
+    const box = new THREE.Box3().setFromObject(customGlbRoot);
+    const size = box.getSize(new THREE.Vector3());
+    const scale = 4.977 / Math.max(size.x, size.z, 0.001);
+    customGlbRoot.scale.setScalar(scale);
+    const box2 = new THREE.Box3().setFromObject(customGlbRoot);
+    const center = box2.getCenter(new THREE.Vector3());
+    customGlbRoot.position.set(-center.x, -box2.min.y, -center.z);
+
+    customGlbRoot.traverse(obj => {
+      if (!obj.isMesh) return;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      const n = ((obj.name || '') + ' ' + (obj.material?.name || '')).toLowerCase();
+      if (/paint|body|carpaint|exterior|chassis|fender|door/.test(n)) obj.material = bodyPaintMat;
+      else if (/roof|pillar/.test(n)) obj.material = partMaterials.roof;
+      else if (/mirror/.test(n)) obj.material = partMaterials.mirrors;
+      else if (/hood|bonnet/.test(n)) obj.material = partMaterials.hood;
+      else if (/spoiler|wing/.test(n)) obj.material = partMaterials.spoiler;
+      else if (/chrome|trim/.test(n)) obj.material = partMaterials.windowTrim;
+      else if (/caliper/.test(n)) obj.material = caliperMat;
+    });
+
+    if (builtinCarRoot) builtinCarRoot.visible = false;
+    carGroup.add(customGlbRoot);
+    URL.revokeObjectURL(url);
+  });
+});
+
+// 实时更新中国新能源绿牌号码
+function updateLicensePlate() {
+  const val = document.getElementById('plateInput').value;
+  const oldMap = plateMat.map;
+  const newTex = createChinaGreenPlateTexture(val);
+  plateMat.map = newTex;
+  plateMat.emissiveMap = newTex;
+  plateMat.needsUpdate = true;
+  if (oldMap) oldMap.dispose();
+}
+document.getElementById('btnApplyPlate').addEventListener('click', updateLicensePlate);
+document.getElementById('plateInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') updateLicensePlate();
+});
+
+loadBuiltinZeekrModel();
+
+/* ============================================================
+   7. 材质同步逻辑（改色膜质感 + 11处独立贴黑 + 21寸双芒星轮毂 + 尾灯）
+   ============================================================ */
+function applyWrapParams(mat, colorObj) {
+  mat.color.set(colorObj.hex);
+  mat.map = null;
+  mat.iridescence = 0;
+  mat.iridescenceIOR = 1.3;
+  mat.iridescenceThicknessRange = [100, 400];
+
+  const envScaleMap = {
+    showroom: 0.92,
+    daylight: 1.06,
+    overcast: 0.92,
+    sunset: 1.10,
+    garage: 1.08,
+    indoorWarm: 1.02,
+    nightWarm: 1.16,
+    studio: 1.04
+  };
+  const envScale = envScaleMap[state.env] || 1.0;
+
+  switch (colorObj.finish) {
+    case 'gloss':
+      mat.metalness = 0.14;
+      mat.roughness = 0.12;
+      mat.clearcoat = 1.0;
+      mat.clearcoatRoughness = 0.04;
+      mat.envMapIntensity = 1.35 * envScale;
+      break;
+    case 'metallic':
+      mat.metalness = 0.56;
+      mat.roughness = 0.21;
+      mat.clearcoat = 1.0;
+      mat.clearcoatRoughness = 0.05;
+      mat.envMapIntensity = 1.45 * envScale;
+      break;
+    case 'satin':
+      mat.metalness = 0.55;
+      mat.roughness = 0.36;
+      mat.clearcoat = 0.22;
+      mat.clearcoatRoughness = 0.34;
+      mat.envMapIntensity = 1.18 * envScale;
+      break;
+    case 'matte':
+      mat.metalness = 0.10;
+      mat.roughness = 0.64;
+      mat.clearcoat = 0.0;
+      mat.clearcoatRoughness = 0.6;
+      mat.envMapIntensity = 0.72 * envScale;
+      break;
+    case 'ceramic':
+      mat.metalness = 0.08;
+      mat.roughness = 0.14;
+      mat.clearcoat = 1.0;
+      mat.clearcoatRoughness = 0.045;
+      mat.envMapIntensity = 1.28 * envScale;
+      break;
+    case 'iridescent':
+      mat.metalness = 0.54;
+      mat.roughness = 0.18;
+      mat.clearcoat = 1.0;
+      mat.clearcoatRoughness = 0.05;
+      mat.iridescence = colorObj.irid || 0.95;
+      mat.iridescenceIOR = colorObj.ior || 1.65;
+      mat.iridescenceThicknessRange = [180, 580];
+      mat.envMapIntensity = 1.50 * envScale;
+      break;
+    case 'carbon':
+      mat.color.set('#ffffff');
+      mat.map = carbonTex;
+      mat.metalness = 0.32;
+      mat.roughness = 0.32;
+      mat.clearcoat = 0.85;
+      mat.clearcoatRoughness = 0.12;
+      mat.envMapIntensity = 1.18 * envScale;
+      break;
+  }
+  mat.needsUpdate = true;
+}
+
+function applyBlackFinishToMaterial(mat) {
+  mat.iridescence = 0;
+  if (mat.emissive) {
+    mat.emissive.set('#000000');
+    mat.emissiveIntensity = 0;
+  }
+  if (state.blackFinish === 'gloss') {
+    mat.color.set('#0c0e12');
+    mat.map = null;
+    mat.metalness = 0.22;
+    mat.roughness = 0.10;
+    mat.clearcoat = 1.0;
+    mat.clearcoatRoughness = 0.04;
+    mat.envMapIntensity = 1.45;
+  } else if (state.blackFinish === 'matte') {
+    mat.color.set('#181a1f');
+    mat.map = null;
+    mat.metalness = 0.10;
+    mat.roughness = 0.66;
+    mat.clearcoat = 0.0;
+    mat.envMapIntensity = 0.68;
+  } else if (state.blackFinish === 'carbon') {
+    mat.color.set('#ffffff');
+    mat.map = carbonTex;
+    mat.metalness = 0.34;
+    mat.roughness = 0.30;
+    mat.clearcoat = 0.9;
+    mat.clearcoatRoughness = 0.12;
+    mat.envMapIntensity = 1.25;
+  }
+  mat.needsUpdate = true;
+}
+
+function syncMaterials() {
+  const activeColor = state.comparingOEM ? WRAP_COLORS[0] : state.currentColor;
+
+  // 1. 车身主漆面（同时更新外部GLB备用材质与原厂AO保留材质）
+  applyWrapParams(bodyPaintMat, activeColor);
+  matReg.body.forEach(m => applyWrapParams(m, activeColor));
+
+  // 2. 与车身同色或独立贴黑的漆面部位（含最底一圈：前杠最下沿前唇 / 底大边侧裙[不含车门] / 后杠最下沿包角）
+  ['roof', 'mirrors', 'hood', 'spoiler', 'handles', 'frontChin', 'sideSkirts', 'rearLip'].forEach(part => {
+    const isBlack = !state.comparingOEM && state.blackout[part];
+    if (partMaterials[part]) {
+      if (isBlack) applyBlackFinishToMaterial(partMaterials[part]);
+      else applyWrapParams(partMaterials[part], activeColor);
+    }
+    (matReg[part] || []).forEach(m => {
+      if (isBlack) applyBlackFinishToMaterial(m);
+      else applyWrapParams(m, activeColor);
+    });
+  });
+
+  // 3. 车门底部原厂横向黑饰条（始终保持原厂钢琴亮黑，不干扰车门本体漆面）
+  matReg.skirtsTrim.forEach(m => {
+    m.map = null;
+    m.color.set('#14171d');
+    m.metalness = 0.22;
+    m.roughness = 0.16;
+    m.clearcoat = 0.9;
+    m.needsUpdate = true;
+  });
+
+  // 4. 前唇进气风道 & 后扩散器包围（原厂深灰/钢琴黑 vs 定制贴黑/碳纤）
+  ['frontLip', 'rearDiffuser'].forEach(part => {
+    const isBlack = !state.comparingOEM && state.blackout[part];
+    (matReg[part] || []).forEach(m => {
+      if (isBlack) applyBlackFinishToMaterial(m);
+      else {
+        m.map = null;
+        m.color.set('#1c1f26');
+        m.metalness = 0.18;
+        m.roughness = 0.26;
+        m.clearcoat = 0.65;
+        m.needsUpdate = true;
+      }
+    });
+  });
+
+  // 5. 窗框饰条（默认原厂钢琴亮黑/金属饰条；勾选可切换哑黑/碳纤/极黑）
+  const winBlack = !state.comparingOEM && state.blackout.windowTrim;
+  matReg.windowTrim.forEach(m => {
+    if (winBlack) applyBlackFinishToMaterial(m);
+    else {
+      m.map = null;
+      m.color.set('#22262e');
+      m.metalness = 0.45;
+      m.roughness = 0.18;
+      m.clearcoat = 0.9;
+      m.needsUpdate = true;
+    }
+  });
+
+  // 6. 前后车标 & ZEEKR/001 字标（原厂金属亮银 vs 熏黑）
+  const badgeBlack = !state.comparingOEM && state.blackout.badges;
+  matReg.badges.forEach(m => {
+    if (badgeBlack) applyBlackFinishToMaterial(m);
+    else {
+      m.map = null;
+      m.color.set('#e2e8f0');
+      m.metalness = 0.96;
+      m.roughness = 0.12;
+      m.clearcoat = 0.85;
+      m.needsUpdate = true;
+    }
+  });
+
+  // 7. 2025款后杠双小叶子反光片（默认25款原厂红叶 vs 贴黑/26款风格）
+  const reflexBlack = !state.comparingOEM && state.blackout.rearReflex;
+  matReg.rearReflex.forEach(m => {
+    if (reflexBlack) {
+      applyBlackFinishToMaterial(m);
+    } else {
+      m.map = null;
+      m.color.set('#c41218');
+      m.metalness = 0.15;
+      m.roughness = 0.14;
+      m.clearcoat = 1.0;
+      m.emissive.set('#b91c1c');
+      const reflexMap = { daylight: 0.16, overcast: 0.18, showroom: 0.25, sunset: 0.45, garage: 0.42, indoorWarm: 0.38, studio: 0.48, nightWarm: 0.92 };
+      m.emissiveIntensity = reflexMap[state.env] ?? 0.32;
+      m.needsUpdate = true;
+    }
+  });
+
+  // 8. 21寸双芒星轮毂配色（原厂精车双色 / 单芒星局部贴黑 / 熏黑枪灰 / 全黑武士）
+  const wStyle = state.comparingOEM ? 'stock' : state.wheelStyle;
+  matReg.wheelFace.forEach(m => {
+    if (wStyle === 'stock') {
+      m.color.set('#edf1f6');
+      m.metalness = 0.78;
+      m.roughness = 0.16;
+      m.clearcoat = 0.8;
+      m.envMapIntensity = 1.55;
+    } else if (wStyle === 'starBlack') {
+      // CNC 亮银五角星轮廓 + 外圈银弧（在室内/夜晚灯光下依旧清晰锐利）
+      m.color.set('#f5f8fc');
+      m.metalness = 0.64;
+      m.roughness = 0.18;
+      m.clearcoat = 0.85;
+      m.envMapIntensity = 1.65;
+    } else if (wStyle === 'gunmetal') {
+      m.color.set('#555d69');
+      m.metalness = 0.82;
+      m.roughness = 0.22;
+      m.clearcoat = 0.7;
+      m.envMapIntensity = 1.35;
+    } else {
+      m.color.set('#101216');
+      m.metalness = 0.28;
+      m.roughness = 0.18;
+      m.clearcoat = 0.7;
+      m.envMapIntensity = 1.0;
+    }
+    m.needsUpdate = true;
+  });
+  matReg.wheelFaceSec.forEach(m => {
+    if (wStyle === 'stock') {
+      m.color.set('#edf1f6');
+      m.metalness = 0.78;
+      m.roughness = 0.16;
+      m.clearcoat = 0.8;
+      m.envMapIntensity = 1.55;
+    } else if (wStyle === 'starBlack') {
+      // 附图同款：外圈五组副星芒无缝贴黑，彻底融入轮毂底色，凸显单芒五星！
+      m.color.set('#07080a');
+      m.metalness = 0.08;
+      m.roughness = 0.36;
+      m.clearcoat = 0.2;
+      m.envMapIntensity = 0.4;
+    } else if (wStyle === 'gunmetal') {
+      m.color.set('#555d69');
+      m.metalness = 0.82;
+      m.roughness = 0.22;
+      m.clearcoat = 0.7;
+      m.envMapIntensity = 1.35;
+    } else {
+      m.color.set('#101216');
+      m.metalness = 0.28;
+      m.roughness = 0.18;
+      m.clearcoat = 0.7;
+      m.envMapIntensity = 1.0;
+    }
+    m.needsUpdate = true;
+  });
+  matReg.wheelInner.forEach(m => {
+    m.color.set((wStyle === 'black' || wStyle === 'starBlack') ? '#090b0f' : '#14171d');
+    m.roughness = wStyle === 'starBlack' ? 0.30 : 0.20;
+    m.envMapIntensity = wStyle === 'starBlack' ? 0.65 : 1.25;
+    m.needsUpdate = true;
+  });
+
+  // 9. 贯通式尾灯熏黑膜
+  const tl = state.comparingOEM ? 'stock' : state.taillight;
+  matReg.taillightGlass.forEach(m => {
+    if (tl === 'stock') {
+      m.color.set('#5c070b');
+      m.opacity = 0.30;
+    } else if (tl === 'light') {
+      m.color.set('#161418');
+      m.opacity = 0.60;
+    } else {
+      m.color.set('#08090c');
+      m.opacity = 0.86;
+    }
+    m.needsUpdate = true;
+  });
+  matReg.taillightLed.forEach(m => {
+    const emMap = { daylight: 1.05, overcast: 1.12, showroom: 1.25, sunset: 1.75, garage: 1.85, indoorWarm: 1.65, studio: 2.05, nightWarm: 2.75 };
+    const baseEm = emMap[state.env] ?? 1.45;
+    m.emissiveIntensity = tl === 'stock' ? baseEm : (tl === 'light' ? baseEm * 0.58 : baseEm * 0.28);
+    m.needsUpdate = true;
+  });
+  matReg.taillightLogo.forEach(m => {
+    const logoMap = { daylight: 0.72, overcast: 0.78, showroom: 1.0, sunset: 1.45, garage: 1.60, indoorWarm: 1.40, studio: 1.75, nightWarm: 2.35 };
+    const baseLogo = logoMap[state.env] ?? 1.15;
+    m.emissiveIntensity = tl === 'dark' ? baseLogo * 0.42 : (tl === 'light' ? baseLogo * 0.72 : baseLogo);
+    m.needsUpdate = true;
+  });
+
+  // 10. 原厂普通双活塞浮动卡钳（保留真实双活塞结构贴图，默认原厂素银色）
+  const calObj = state.comparingOEM ? CALIPER_COLORS[0] : state.caliper;
+  matReg.caliper.forEach(m => {
+    m.color.set(calObj.id === 'silver' ? '#d4dae2' : calObj.hex);
+    m.metalness = calObj.id === 'silver' ? 0.72 : 0.32;
+    m.roughness = calObj.id === 'silver' ? 0.32 : 0.24;
+    m.needsUpdate = true;
+  });
+
+  updateHUD();
+}
+
+function setEnvironment(mode) {
+  state.env = mode;
+  scene.environment = createEnvTexture(mode);
+  skyDomeMat.map = createSkyDomeTexture(mode);
+  skyDomeMat.needsUpdate = true;
+
+  if (mode === 'showroom') {
+    // 官图白棚：6200K 中性柔光棚，零偏色还原车膜原始色相
+    scene.background = new THREE.Color(0xe3e7ee);
+    scene.fog = new THREE.Fog(0xe3e7ee, 13, 29);
+    floorMat.color.set(0xd8dde5);
+    floorMat.roughness = 0.56;
+    floorMat.metalness = 0.02;
+    floorMat.envMapIntensity = 0.40;
+    keyLight.color.set(0xffffff);
+    keyLight.intensity = 2.05;
+    keyLight.position.set(6.0, 9.5, 6.0);
+    keyLight.castShadow = true;
+    hemiLight.color.set(0xffffff);
+    hemiLight.groundColor.set(0x6b7280);
+    hemiLight.intensity = 0.96;
+    rimLight.color.set(0xe2e8f0);
+    rimLight.intensity = 0.65;
+    rimLight.position.set(-4.5, 9.5, -5.5);
+    renderer.toneMappingExposure = 1.02;
+    floorRing.material.opacity = 0.0;
+    contactShadow.material.opacity = 0.66;
+    plateMat.emissiveIntensity = 0.14;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 1.55; });
+  } else if (mode === 'daylight') {
+    // 晴天阳光：正午晴空强直射日光 + 湛蓝天穹反射 + 户外干爽中性灰沥青 + 清晰硬投影
+    scene.background = new THREE.Color(0xcfd4da);
+    scene.fog = new THREE.Fog(0xcfd4da, 14, 29);
+    floorMat.color.set(0x888a8e);
+    floorMat.roughness = 0.88;
+    floorMat.metalness = 0.0;
+    floorMat.envMapIntensity = 0.30;
+    keyLight.color.set(0xfffaf0);
+    keyLight.intensity = 3.10;
+    keyLight.position.set(8.0, 13.5, 5.5);
+    keyLight.castShadow = true;
+    hemiLight.color.set(0xe2f0fc);
+    hemiLight.groundColor.set(0x74767a);
+    hemiLight.intensity = 0.95;
+    rimLight.color.set(0xcde2fa);
+    rimLight.intensity = 0.55;
+    rimLight.position.set(-5.0, 10.0, -5.5);
+    renderer.toneMappingExposure = 1.04;
+    floorRing.material.opacity = 0.0;
+    contactShadow.material.opacity = 0.72;
+    plateMat.emissiveIntensity = 0.08;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 1.25; });
+  } else if (mode === 'overcast') {
+    // 阴天室外：全天穹漫散射软光、无刺眼点光源、无生硬方向阴影（判断莫兰迪色系黄金场景）
+    scene.background = new THREE.Color(0xcfd3d8);
+    scene.fog = new THREE.Fog(0xcfd3d8, 13, 29);
+    floorMat.color.set(0x7b7e83);
+    floorMat.roughness = 0.90;
+    floorMat.metalness = 0.0;
+    floorMat.envMapIntensity = 0.28;
+    keyLight.color.set(0xf4f6f9);
+    keyLight.intensity = 0.65;
+    keyLight.position.set(1.5, 14.0, 2.0);
+    keyLight.castShadow = false;
+    hemiLight.color.set(0xeef1f5);
+    hemiLight.groundColor.set(0x6d7075);
+    hemiLight.intensity = 1.54;
+    rimLight.color.set(0xe2e6ec);
+    rimLight.intensity = 0.42;
+    rimLight.position.set(-5.0, 10.0, -5.0);
+    renderer.toneMappingExposure = 1.02;
+    floorRing.material.opacity = 0.0;
+    contactShadow.material.opacity = 0.64;
+    plateMat.emissiveIntensity = 0.10;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 1.38; });
+  } else if (mode === 'sunset') {
+    // 傍晚日落：低角度温暖金光斜射 + 暮蓝冷调背光补光（立体感强且保留车漆本色）
+    scene.background = new THREE.Color(0xc49c88);
+    scene.fog = new THREE.Fog(0xb58d7e, 13, 29);
+    floorMat.color.set(0x686064);
+    floorMat.roughness = 0.80;
+    floorMat.metalness = 0.02;
+    floorMat.envMapIntensity = 0.35;
+    keyLight.color.set(0xffc990);
+    keyLight.intensity = 2.60;
+    keyLight.position.set(9.5, 5.2, 5.8);
+    keyLight.castShadow = true;
+    hemiLight.color.set(0xe4daf0);
+    hemiLight.groundColor.set(0x4d474e);
+    hemiLight.intensity = 0.94;
+    rimLight.color.set(0x9ab6ea);
+    rimLight.intensity = 0.72;
+    rimLight.position.set(-6.0, 9.0, -5.5);
+    renderer.toneMappingExposure = 1.06;
+    floorRing.material.opacity = 0.0;
+    contactShadow.material.opacity = 0.74;
+    plateMat.emissiveIntensity = 0.16;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 2.15; });
+  } else if (mode === 'garage') {
+    // 地库日光灯：5400K 中性冷白 LED 顶灯带 + 灰色环氧水泥地坪 + 机盖清晰灯条反光
+    scene.background = new THREE.Color(0x5e6268);
+    scene.fog = new THREE.Fog(0x5e6268, 12, 28);
+    floorMat.color.set(0x606368);
+    floorMat.roughness = 0.56;
+    floorMat.metalness = 0.04;
+    floorMat.envMapIntensity = 0.38;
+    keyLight.color.set(0xf6f9fd);
+    keyLight.intensity = 2.15;
+    keyLight.position.set(3.5, 11.5, 4.0);
+    keyLight.castShadow = true;
+    hemiLight.color.set(0xeaf0f6);
+    hemiLight.groundColor.set(0x4e5156);
+    hemiLight.intensity = 0.98;
+    rimLight.color.set(0xe2ecf8);
+    rimLight.intensity = 0.55;
+    rimLight.position.set(-4.5, 10.0, -5.5);
+    renderer.toneMappingExposure = 1.04;
+    floorRing.material.opacity = 0.0;
+    contactShadow.material.opacity = 0.76;
+    plateMat.emissiveIntensity = 0.16;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 2.35; });
+  } else if (mode === 'indoorWarm') {
+    // 室内白炽灯：3400K 柔和暖白炽顶灯 + 中性暖灰石材地坪（自然暖光而不发黄泥）
+    scene.background = new THREE.Color(0x88837d);
+    scene.fog = new THREE.Fog(0x88837d, 12, 28);
+    floorMat.color.set(0x686562);
+    floorMat.roughness = 0.58;
+    floorMat.metalness = 0.03;
+    floorMat.envMapIntensity = 0.36;
+    keyLight.color.set(0xffe7c4);
+    keyLight.intensity = 2.35;
+    keyLight.position.set(4.5, 10.0, 4.8);
+    keyLight.castShadow = true;
+    hemiLight.color.set(0xfff4e2);
+    hemiLight.groundColor.set(0x565350);
+    hemiLight.intensity = 0.94;
+    rimLight.color.set(0xffe0b2);
+    rimLight.intensity = 0.56;
+    rimLight.position.set(-4.5, 10.0, -5.5);
+    renderer.toneMappingExposure = 1.04;
+    floorRing.material.opacity = 0.0;
+    contactShadow.material.opacity = 0.76;
+    plateMat.emissiveIntensity = 0.15;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 2.25; });
+  } else if (mode === 'nightWarm') {
+    // 夜晚路灯：3100K 暖白路灯顶射 + 冷蓝午夜空暗部补光 + 暗灰柏油（保留车漆辨识度 + 车灯醒目点亮）
+    scene.background = new THREE.Color(0x181c24);
+    scene.fog = new THREE.Fog(0x181c24, 11, 26);
+    floorMat.color.set(0x20232b);
+    floorMat.roughness = 0.56;
+    floorMat.metalness = 0.06;
+    floorMat.envMapIntensity = 0.42;
+    keyLight.color.set(0xffdaa8);
+    keyLight.intensity = 2.15;
+    keyLight.position.set(4.2, 10.8, 4.0);
+    keyLight.castShadow = true;
+    hemiLight.color.set(0x5c749c);
+    hemiLight.groundColor.set(0x171a22);
+    hemiLight.intensity = 0.68;
+    rimLight.color.set(0x7c9ad0);
+    rimLight.intensity = 0.55;
+    rimLight.position.set(-4.5, 10.0, -5.5);
+    renderer.toneMappingExposure = 1.12;
+    floorRing.material.opacity = 0.0;
+    contactShadow.material.opacity = 0.84;
+    plateMat.emissiveIntensity = 0.22;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 3.40; });
+  } else {
+    // 暗调展厅：极简黑棚主聚光 + 柔和侧轮廓光 + 金色展台光环（地面干净无杂乱光斑）
+    scene.background = new THREE.Color(0x141822);
+    scene.fog = new THREE.Fog(0x141822, 11, 26);
+    floorMat.color.set(0x191d27);
+    floorMat.roughness = 0.54;
+    floorMat.metalness = 0.08;
+    floorMat.envMapIntensity = 0.45;
+    keyLight.color.set(0xffffff);
+    keyLight.intensity = 2.30;
+    keyLight.position.set(6.0, 9.8, 6.0);
+    keyLight.castShadow = true;
+    hemiLight.color.set(0xffffff);
+    hemiLight.groundColor.set(0x222630);
+    hemiLight.intensity = 0.76;
+    rimLight.color.set(0xaacaf8);
+    rimLight.intensity = 0.68;
+    rimLight.position.set(-4.5, 10.0, -5.5);
+    renderer.toneMappingExposure = 1.12;
+    floorRing.material.opacity = 0.26;
+    contactShadow.material.opacity = 0.84;
+    plateMat.emissiveIntensity = 0.18;
+    matReg.drl.forEach(m => { m.emissiveIntensity = 2.40; });
+  }
+  syncMaterials();
+}
+
+/* ============================================================
+   8. 相机平滑视角切换
+   ============================================================ */
+const CAMERA_PRESETS = {
+  front45: { pos: [4.65, 1.44, 4.05], target: [0.05, 0.54, 0] },
+  front:   { pos: [5.15, 1.15, 0.01], target: [0, 0.68, 0] },
+  side:    { pos: [0.01, 1.18, 5.45], target: [0, 0.68, 0] },
+  rear45:  { pos: [-4.55, 1.56, 3.95], target: [-0.05, 0.56, 0] },
+  rear:    { pos: [-5.15, 1.22, 0.01], target: [0, 0.68, 0] },
+  wheel:   { pos: [1.55, 0.56, 2.38], target: [1.50, 0.41, 0.88] },
+  top:     { pos: [1.45, 5.35, 2.25], target: [0, 0.55, 0] }
+};
+
+let camAnim = null;
+function moveCameraTo(key) {
+  const p = CAMERA_PRESETS[key];
+  if (!p) return;
+  camAnim = {
+    startPos: camera.position.clone(),
+    endPos: new THREE.Vector3(...p.pos),
+    startTarget: controls.target.clone(),
+    endTarget: new THREE.Vector3(...p.target),
+    t: 0
+  };
+}
+
+/* ============================================================
+   9. UI 渲染与事件绑定
+   ============================================================ */
+function getBlackoutCount() {
+  let c = Object.values(state.blackout).filter(Boolean).length;
+  if (state.wheelStyle !== 'stock') c++;
+  if (state.taillight !== 'stock') c++;
+  return c;
+}
+
+function updateHUD() {
+  const activeColor = state.comparingOEM ? WRAP_COLORS[0] : state.currentColor;
+  const swatchEl = document.getElementById('hudSwatch');
+  swatchEl.style.background = activeColor.hex;
+
+  const titleEl = document.getElementById('hudTitle');
+  const subEl = document.getElementById('hudSub');
+  const bCount = getBlackoutCount();
+
+  if (state.comparingOEM) {
+    titleEl.textContent = '【原车对比中】2025款 极氪001 · 晨雾米';
+    subEl.textContent = '原厂晨雾米漆面 · 原厂21寸双芒星轮毂 · 无贴黑';
+  } else {
+    titleEl.textContent = `2025款 极氪001 · ${activeColor.name}`;
+    const wheelTxt = state.wheelStyle === 'stock' ? '双色双芒星' : (state.wheelStyle === 'starBlack' ? '单芒星局部贴黑' : (state.wheelStyle === 'gunmetal' ? '枪灰双芒星' : '全黑双芒星'));
+    const envTxt = ENV_LABELS[state.env] || state.env;
+    subEl.textContent = `${FINISH_LABELS[activeColor.finish] || activeColor.finish} · ${wheelTxt} · ${envTxt} · 贴黑项: ${bCount}`;
+  }
+
+  document.getElementById('blackCount').textContent = bCount;
+  document.getElementById('btnCompare').classList.toggle('active', state.comparingOEM);
+  document.getElementById('btnCompare').textContent = state.comparingOEM ? '返回改色' : '对比原车';
+}
+
+// 渲染色系分类栏
+const catBar = document.getElementById('catBar');
+function renderCategories() {
+  catBar.innerHTML = CATEGORIES.map(c => {
+    const count = c.id === 'all' ? WRAP_COLORS.length : (c.id === 'hot' ? WRAP_COLORS.filter(x => x.hot).length : WRAP_COLORS.filter(x => x.cat === c.id).length);
+    return `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.name} (${count})</button>`;
+  }).join('');
+}
+
+// 渲染色卡网格
+const colorGrid = document.getElementById('colorGrid');
+function renderColors() {
+  const q = state.searchQuery.trim().toLowerCase();
+  const list = WRAP_COLORS.filter(c => {
+    if (state.activeCat === 'hot' && !c.hot) return false;
+    else if (state.activeCat !== 'all' && state.activeCat !== 'hot' && c.cat !== state.activeCat) return false;
+    if (state.finishFilter !== 'all' && c.finish !== state.finishFilter) return false;
+    if (q && !(c.name.toLowerCase().includes(q) || c.brand.toLowerCase().includes(q) || (FINISH_LABELS[c.finish] || '').toLowerCase().includes(q))) {
+      return false;
+    }
+    return true;
+  });
+
+  if (list.length === 0) {
+    colorGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">没有找到匹配的改色膜颜色，试试换个关键词或筛选条件</div>`;
+    return;
+  }
+
+  colorGrid.innerHTML = list.map(c => {
+    const isAct = state.currentColor.id === c.id && !state.comparingOEM;
+    return `
+      <button class="swatch-item ${isAct ? 'active' : ''}" data-color-id="${c.id}">
+        <div class="swatch-chip finish-${c.finish}" style="background:${c.hex};"></div>
+        <div class="swatch-name" title="${c.name}">${c.name}</div>
+        <div class="swatch-meta">
+          <span>${FINISH_LABELS[c.finish]}</span>
+          <span>${c.brand}</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+
+// 渲染部分贴黑开关网格
+const blackoutGrid = document.getElementById('blackoutGrid');
+function renderBlackoutToggles() {
+  blackoutGrid.innerHTML = BLACKOUT_PARTS.map(p => {
+    const on = !!state.blackout[p.id];
+    return `
+      <div class="toggle-card ${on ? 'active' : ''}" data-part="${p.id}">
+        <div>
+          <div class="toggle-label">${p.name}</div>
+          <div class="toggle-sub">${p.sub}</div>
+        </div>
+        <div class="switch-pill"></div>
+      </div>
+    `;
+  }).join('');
+}
+
+// 渲染卡钳颜色圆点
+const caliperDots = document.getElementById('caliperDots');
+function renderCalipers() {
+  caliperDots.innerHTML = CALIPER_COLORS.map(c => `
+    <button class="caliper-dot ${state.caliper.id === c.id ? 'active' : ''}"
+      data-caliper="${c.id}"
+      title="卡钳：${c.name}"
+      style="background:${c.hex};"></button>
+  `).join('');
+}
+
+// 渲染收藏方案
+function renderSavedPlans() {
+  document.getElementById('savedCount').textContent = state.savedPlans.length;
+  const container = document.getElementById('savedContainer');
+  if (state.savedPlans.length === 0) {
+    container.innerHTML = `<div class="empty-tip">暂无收藏方案。选好喜欢的改色膜和贴黑组合后，点击右上角「收藏方案」，即可在此一键切换对比不同效果！</div>`;
+    return;
+  }
+  container.innerHTML = `<div class="saved-grid">` + state.savedPlans.map((plan, idx) => {
+    const blackParts = Object.entries(plan.blackout).filter(([,v]) => v).map(([k]) => {
+      const found = BLACKOUT_PARTS.find(p => p.id === k);
+      return found ? found.name.split(' ')[0] : k;
+    });
+    const blackDesc = blackParts.length ? `贴黑: ${blackParts.slice(0,3).join('/')}${blackParts.length > 3 ? `等${blackParts.length}项` : ''}` : '无额外贴黑';
+    return `
+      <div class="saved-card" data-plan-idx="${idx}">
+        <div class="saved-head">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+            <span style="width:16px;height:16px;border-radius:50%;background:${plan.color.hex};border:1px solid rgba(255,255,255,0.4);flex-shrink:0;"></span>
+            <strong style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${plan.color.name}</strong>
+          </div>
+          <button class="saved-del" data-del-idx="${idx}" title="删除">✕</button>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;">${FINISH_LABELS[plan.color.finish]} · ${blackDesc}</div>
+        <div style="font-size:10px;color:#64748b;">轮毂: ${plan.wheelStyle === 'stock' ? '双色' : (plan.wheelStyle === 'starBlack' ? '单芒星贴黑' : (plan.wheelStyle === 'gunmetal' ? '枪灰' : '全黑'))} · 尾灯: ${plan.taillight === 'stock' ? '原厂' : (plan.taillight === 'light' ? '浅熏黑' : '深熏黑')}</div>
+      </div>
+    `;
+  }).join('') + `</div>`;
+}
+
+// 事件绑定
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+catBar.addEventListener('click', e => {
+  const chip = e.target.closest('.cat-chip');
+  if (!chip) return;
+  state.activeCat = chip.dataset.cat;
+  renderCategories();
+  renderColors();
+});
+
+document.getElementById('colorSearch').addEventListener('input', e => {
+  state.searchQuery = e.target.value;
+  renderColors();
+});
+
+document.getElementById('finishFilter').addEventListener('change', e => {
+  state.finishFilter = e.target.value;
+  renderColors();
+});
+
+colorGrid.addEventListener('click', e => {
+  const item = e.target.closest('.swatch-item');
+  if (!item) return;
+  const found = WRAP_COLORS.find(c => c.id === item.dataset.colorId);
+  if (!found) return;
+  state.comparingOEM = false;
+  state.currentColor = found;
+  syncMaterials();
+  renderColors();
+});
+
+document.getElementById('btnApplyCustom').addEventListener('click', () => {
+  const hex = document.getElementById('customColorPicker').value;
+  const finish = document.getElementById('customFinishSelect').value;
+  state.comparingOEM = false;
+  state.currentColor = {
+    id: 'custom-' + hex,
+    name: `自定义 ${hex.toUpperCase()}`,
+    hex,
+    finish,
+    cat: 'custom',
+    brand: '自定义调色'
+  };
+  syncMaterials();
+  renderColors();
+});
+
+blackoutGrid.addEventListener('click', e => {
+  const card = e.target.closest('.toggle-card');
+  if (!card) return;
+  const part = card.dataset.part;
+  state.comparingOEM = false;
+  state.blackout[part] = !state.blackout[part];
+  renderBlackoutToggles();
+  syncMaterials();
+});
+
+// 一键贴黑套餐
+document.querySelectorAll('[data-black-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const preset = btn.dataset.blackPreset;
+    state.comparingOEM = false;
+    Object.keys(state.blackout).forEach(k => state.blackout[k] = false);
+    state.wheelStyle = 'stock';
+    state.taillight = 'stock';
+
+    if (preset === 'bottomRing') {
+      state.blackout.frontChin = true;
+      state.blackout.sideSkirts = true;
+      state.blackout.rearLip = true;
+    } else if (preset === 'blacktop') {
+      state.blackout.roof = true;
+      state.blackout.mirrors = true;
+      state.blackout.windowTrim = true;
+      state.blackout.spoiler = true;
+    } else if (preset === 'blacktopBottom') {
+      state.blackout.roof = true;
+      state.blackout.mirrors = true;
+      state.blackout.windowTrim = true;
+      state.blackout.spoiler = true;
+      state.blackout.frontChin = true;
+      state.blackout.sideSkirts = true;
+      state.blackout.rearLip = true;
+    } else if (preset === 'sport') {
+      state.blackout.mirrors = true;
+      state.blackout.windowTrim = true;
+      state.blackout.frontChin = true;
+      state.blackout.frontLip = true;
+      state.blackout.sideSkirts = true;
+      state.blackout.rearLip = true;
+      state.blackout.spoiler = true;
+      state.blackout.rearDiffuser = true;
+      state.blackout.badges = true;
+      state.taillight = 'light';
+    } else if (preset === 'knight') {
+      Object.keys(state.blackout).forEach(k => state.blackout[k] = true);
+      state.blackout.hood = false; // 默认不贴机盖，保持协调
+      state.wheelStyle = 'black';
+      state.taillight = 'light';
+    }
+    renderBlackoutToggles();
+    syncSubOptionButtons();
+    syncMaterials();
+  });
+});
+
+function syncSubOptionButtons() {
+  document.querySelectorAll('#blackFinishRow .preset-btn').forEach(b => {
+    b.classList.toggle('highlight', b.dataset.bf === state.blackFinish);
+  });
+  document.querySelectorAll('#wheelStyleRow .preset-btn').forEach(b => {
+    b.classList.toggle('highlight', b.dataset.wheel === state.wheelStyle);
+  });
+  document.querySelectorAll('#taillightRow .preset-btn').forEach(b => {
+    b.classList.toggle('highlight', b.dataset.tl === state.taillight);
+  });
+}
+
+document.getElementById('blackFinishRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-bf]');
+  if (!b) return;
+  state.blackFinish = b.dataset.bf;
+  syncSubOptionButtons();
+  syncMaterials();
+});
+
+document.getElementById('wheelStyleRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-wheel]');
+  if (!b) return;
+  state.comparingOEM = false;
+  state.wheelStyle = b.dataset.wheel;
+  syncSubOptionButtons();
+  syncMaterials();
+});
+
+document.getElementById('taillightRow').addEventListener('click', e => {
+  const b = e.target.closest('[data-tl]');
+  if (!b) return;
+  state.comparingOEM = false;
+  state.taillight = b.dataset.tl;
+  syncSubOptionButtons();
+  syncMaterials();
+});
+
+caliperDots.addEventListener('click', e => {
+  const dot = e.target.closest('[data-caliper]');
+  if (!dot) return;
+  const found = CALIPER_COLORS.find(c => c.id === dot.dataset.caliper);
+  if (!found) return;
+  state.comparingOEM = false;
+  state.caliper = found;
+  renderCalipers();
+  syncMaterials();
+});
+
+// 顶部按钮
+document.getElementById('btnCompare').addEventListener('click', () => {
+  state.comparingOEM = !state.comparingOEM;
+  syncMaterials();
+  renderColors();
+});
+
+document.getElementById('btnAutoRotate').addEventListener('click', e => {
+  state.autoRotate = !state.autoRotate;
+  controls.autoRotate = state.autoRotate;
+  e.target.classList.toggle('active', state.autoRotate);
+});
+
+function saveCurrentPlan() {
+  state.savedPlans.unshift({
+    color: { ...state.currentColor },
+    blackout: { ...state.blackout },
+    blackFinish: state.blackFinish,
+    wheelStyle: state.wheelStyle,
+    taillight: state.taillight,
+    caliper: { ...state.caliper }
+  });
+  renderSavedPlans();
+  const btn = document.getElementById('btnSavePlan');
+  const oldTxt = btn.textContent;
+  btn.textContent = '已收藏 ✓';
+  btn.classList.add('active');
+  setTimeout(() => {
+    btn.textContent = oldTxt;
+    btn.classList.remove('active');
+  }, 1100);
+}
+
+document.getElementById('btnSavePlan').addEventListener('click', saveCurrentPlan);
+document.getElementById('btnSavePlan2').addEventListener('click', saveCurrentPlan);
+
+document.getElementById('savedContainer').addEventListener('click', e => {
+  const delBtn = e.target.closest('[data-del-idx]');
+  if (delBtn) {
+    e.stopPropagation();
+    state.savedPlans.splice(Number(delBtn.dataset.delIdx), 1);
+    renderSavedPlans();
+    return;
+  }
+  const card = e.target.closest('[data-plan-idx]');
+  if (!card) return;
+  const plan = state.savedPlans[Number(card.dataset.planIdx)];
+  if (!plan) return;
+  state.comparingOEM = false;
+  state.currentColor = { ...plan.color };
+  state.blackout = { ...plan.blackout };
+  state.blackFinish = plan.blackFinish;
+  state.wheelStyle = plan.wheelStyle;
+  state.taillight = plan.taillight;
+  state.caliper = { ...plan.caliper };
+  renderColors();
+  renderBlackoutToggles();
+  renderCalipers();
+  syncSubOptionButtons();
+  syncMaterials();
+});
+
+document.getElementById('btnResetAll').addEventListener('click', () => {
+  state.comparingOEM = false;
+  state.currentColor = WRAP_COLORS[0];
+  Object.keys(state.blackout).forEach(k => state.blackout[k] = false);
+  state.blackFinish = 'gloss';
+  state.wheelStyle = 'stock';
+  state.taillight = 'stock';
+  state.caliper = CALIPER_COLORS[0];
+  renderColors();
+  renderBlackoutToggles();
+  renderCalipers();
+  syncSubOptionButtons();
+  syncMaterials();
+});
+
+// 相机视角 & 环境灯光按钮
+document.getElementById('cameraBar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-cam]');
+  if (!btn) return;
+  document.querySelectorAll('#cameraBar .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  moveCameraTo(btn.dataset.cam);
+});
+
+document.getElementById('envBar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-env]');
+  if (!btn) return;
+  document.querySelectorAll('#envBar .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  setEnvironment(btn.dataset.env);
+});
+
+// 恢复本地收藏方案与车牌号
+try {
+  const rawPlans = localStorage.getItem('zeekr001_saved_plans_v1');
+  if (rawPlans) {
+    const parsed = JSON.parse(rawPlans);
+    if (Array.isArray(parsed)) state.savedPlans = parsed;
+  }
+  const savedPlate = localStorage.getItem('zeekr001_plate_v1');
+  if (savedPlate) {
+    const pi = document.getElementById('plateInput');
+    if (pi) { pi.value = savedPlate; updateLicensePlate(); }
+  }
+} catch (_) {}
+
+// 初始化
+document.getElementById('colorCount').textContent = WRAP_COLORS.length;
+renderCategories();
+renderColors();
+renderBlackoutToggles();
+renderCalipers();
+renderSavedPlans();
+setEnvironment('showroom');
+
+// Loading 将在 Blender 高精度 GLB 解析挂载完成后自动淡出
+
+// 响应式 Resize（针对竖屏 iPhone 按等效水平视场角自适应拉远，确保 5 米车长与前后绿牌完整入画不裁切）
+function syncViewportProjection() {
+  const w = viewportEl.clientWidth;
+  const h = viewportEl.clientHeight;
+  if (w > 0 && h > 0) {
+    const aspect = w / h;
+    camera.aspect = aspect;
+    if (aspect < 1.32) {
+      const halfRad = Math.tan(THREE.MathUtils.degToRad(36 / 2)) * (1.35 / aspect);
+      camera.fov = Math.min(58, Math.max(36, THREE.MathUtils.radToDeg(2 * Math.atan(halfRad))));
+    } else {
+      camera.fov = 36;
+    }
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+}
+syncViewportProjection();
+const ro = new ResizeObserver(syncViewportProjection);
+ro.observe(viewportEl);
+
+// 本地持久化（收藏方案 & 自定义新能源绿牌号码，离线重启 App 不丢失）
+
+
+
+
+
+// 手机端底部抽屉收起/展开（一键全屏 360° 看车）
+const panelCardEl = document.getElementById('panelCard');
+const sheetToggleEl = document.getElementById('sheetToggle');
+const sheetToggleTextEl = document.getElementById('sheetToggleText');
+if (sheetToggleEl && panelCardEl) {
+  sheetToggleEl.addEventListener('click', () => {
+    const collapsed = panelCardEl.classList.toggle('collapsed');
+    sheetToggleTextEl.textContent = collapsed ? '展开色卡与贴黑面板 ▲' : '收起面板 · 全屏看车';
+    setTimeout(syncViewportProjection, 260);
+  });
+}
+
+// 仅在 iPhone Safari 浏览器（尚未安装到主屏幕）时显示轻量添加提示，可一键永久关闭
+(function initIosInstallTip() {
+  const tip = document.getElementById('iosInstallTip');
+  const closeBtn = document.getElementById('btnDismissIosTip');
+  if (!tip || !closeBtn) return;
+  const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const dismissed = localStorage.getItem('zeekr001_ios_tip_dismissed') === '1';
+  if (isIos && !isStandalone && !dismissed) {
+    tip.classList.add('show');
+  }
+  closeBtn.addEventListener('click', () => {
+    tip.classList.remove('show');
+    try { localStorage.setItem('zeekr001_ios_tip_dismissed', '1'); } catch (_) {}
+  });
+})();
+
+// 注册离线 Service Worker（首次打开后，无网地库也能秒开看改色效果）
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// 渲染循环（模型就绪后启动，避免首帧加载期抢占主线程）
+let animStarted = false;
+function startAnimLoop() {
+  if (animStarted) return;
+  animStarted = true;
+  animate();
+}
+function animate() {
+  requestAnimationFrame(animate);
+  if (camAnim) {
+    camAnim.t += 0.055;
+    const ease = 1 - Math.pow(1 - Math.min(camAnim.t, 1), 3);
+    camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+    controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+</script>
+</body>
+</html>
