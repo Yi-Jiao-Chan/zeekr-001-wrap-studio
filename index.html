@@ -68,10 +68,17 @@
   }
 
   #viewport {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     display: block;
     cursor: grab;
+  }
+  #viewport canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
   }
   #viewport:active {
     cursor: grabbing;
@@ -766,17 +773,16 @@
     }
 
     .app-shell {
+      height: 100vh;
       height: 100dvh;
-      height: -webkit-fill-available;
       max-width: 100%;
       gap: 0;
       overflow: hidden;
     }
 
     .stage-card {
-      flex: 1 1 54%;
+      flex: 1 1 auto;
       min-height: 36dvh;
-      height: auto;
       border-radius: 0;
       border: none;
     }
@@ -1509,21 +1515,35 @@ const state = {
 /* ============================================================
    3. Three.js 场景与程序化 HDRI 环境
    ============================================================ */
+const stageCardEl = document.getElementById('stageCard');
 const viewportEl = document.getElementById('viewport');
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(36, viewportEl.clientWidth / viewportEl.clientHeight, 0.1, 100);
+const initRect = stageCardEl.getBoundingClientRect();
+const initW = Math.max(Math.round(initRect.width || viewportEl.clientWidth || window.innerWidth), 1);
+const initH = Math.max(Math.round(initRect.height || viewportEl.clientHeight || 360), 1);
+
+const camera = new THREE.PerspectiveCamera(36, initW / initH, 0.1, 100);
 camera.position.set(4.65, 1.44, 4.05);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setSize(viewportEl.clientWidth, viewportEl.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(initW, initH, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 viewportEl.appendChild(renderer.domElement);
+
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+}, false);
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  syncViewportProjection();
+  syncMaterials();
+  renderer.render(scene, camera);
+}, false);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -2818,6 +2838,7 @@ function loadBuiltinZeekrModel() {
       const ov = document.getElementById('loadingOverlay');
       ov.classList.add('hidden');
       ov.style.display = 'none';
+      syncViewportProjection(true);
       renderer.render(scene, camera);
       console.log('[Zeekr001] Official 2025 Zeekr 001 ready in', Math.round(performance.now() - t0), 'ms');
       startAnimLoop();
@@ -2885,6 +2906,7 @@ function updateLicensePlate() {
   plateMat.emissiveMap = newTex;
   plateMat.needsUpdate = true;
   if (oldMap) oldMap.dispose();
+  try { localStorage.setItem('zeekr001_plate_v1', (val || '').trim()); } catch (_) {}
 }
 document.getElementById('btnApplyPlate').addEventListener('click', updateLicensePlate);
 document.getElementById('plateInput').addEventListener('keydown', e => {
@@ -3843,11 +3865,15 @@ setEnvironment('showroom');
 
 // Loading 将在 Blender 高精度 GLB 解析挂载完成后自动淡出
 
-// 响应式 Resize（针对竖屏 iPhone 按等效水平视场角自适应拉远，确保 5 米车长与前后绿牌完整入画不裁切）
-function syncViewportProjection() {
-  const w = viewportEl.clientWidth;
-  const h = viewportEl.clientHeight;
-  if (w > 0 && h > 0) {
+// 响应式 Resize（兼容 iOS Safari Flex 布局，并针对竖屏按等效水平视场角自适应拉远，确保 5 米车长完整入画）
+let lastVpW = 0, lastVpH = 0;
+function syncViewportProjection(force = false) {
+  const rect = stageCardEl.getBoundingClientRect();
+  const w = Math.round(rect.width || viewportEl.clientWidth || 0);
+  const h = Math.round(rect.height || viewportEl.clientHeight || 0);
+  if (w > 10 && h > 10 && (force || w !== lastVpW || h !== lastVpH)) {
+    lastVpW = w;
+    lastVpH = h;
     const aspect = w / h;
     camera.aspect = aspect;
     if (aspect < 1.32) {
@@ -3857,20 +3883,23 @@ function syncViewportProjection() {
       camera.fov = 36;
     }
     camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    renderer.render(scene, camera);
   }
 }
-syncViewportProjection();
-const ro = new ResizeObserver(syncViewportProjection);
+syncViewportProjection(true);
+requestAnimationFrame(() => syncViewportProjection(true));
+const ro = new ResizeObserver(() => syncViewportProjection());
+ro.observe(stageCardEl);
 ro.observe(viewportEl);
+window.addEventListener('resize', () => syncViewportProjection());
+window.addEventListener('orientationchange', () => setTimeout(() => syncViewportProjection(true), 220));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', () => syncViewportProjection());
+}
 
-// 本地持久化（收藏方案 & 自定义新能源绿牌号码，离线重启 App 不丢失）
-
-
-
-
-
-// 手机端底部抽屉收起/展开（一键全屏 360° 看车）
+// 手机端底部抽屉收起/展开（一键全屏 360° 看车，过渡期间逐帧同步画布尺寸）
 const panelCardEl = document.getElementById('panelCard');
 const sheetToggleEl = document.getElementById('sheetToggle');
 const sheetToggleTextEl = document.getElementById('sheetToggleText');
@@ -3878,7 +3907,13 @@ if (sheetToggleEl && panelCardEl) {
   sheetToggleEl.addEventListener('click', () => {
     const collapsed = panelCardEl.classList.toggle('collapsed');
     sheetToggleTextEl.textContent = collapsed ? '展开色卡与贴黑面板 ▲' : '收起面板 · 全屏看车';
-    setTimeout(syncViewportProjection, 260);
+    const startTs = performance.now();
+    const tickResize = () => {
+      syncViewportProjection();
+      if (performance.now() - startTs < 340) requestAnimationFrame(tickResize);
+      else syncViewportProjection(true);
+    };
+    requestAnimationFrame(tickResize);
   });
 }
 
@@ -3915,6 +3950,11 @@ function startAnimLoop() {
 }
 function animate() {
   requestAnimationFrame(animate);
+  const cw = stageCardEl.clientWidth;
+  const ch = stageCardEl.clientHeight;
+  if (cw > 10 && ch > 10 && (cw !== lastVpW || ch !== lastVpH)) {
+    syncViewportProjection();
+  }
   if (camAnim) {
     camAnim.t += 0.055;
     const ease = 1 - Math.pow(1 - Math.min(camAnim.t, 1), 3);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zeekr001-wrap-studio-v1';
+const CACHE_NAME = 'zeekr001-wrap-studio-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -29,6 +29,26 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const isHtml = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+
+  // HTML 走网络优先，确保修复版随时生效，无网时自动回退离线缓存
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request)
+        .then(resp => {
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request).then(c => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // 重型静态资源（3D 模型 / Three.js / 图标）走缓存优先，地库离线秒开
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
