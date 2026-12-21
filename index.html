@@ -1069,7 +1069,7 @@
     </div>
     <div class="tabs-header">
       <div class="tab-list">
-        <button class="tab-btn active" data-tab="colors">改色膜色库 (<span id="colorCount">215</span>)</button>
+        <button class="tab-btn active" data-tab="colors">改色膜色库 (<span id="colorCount">255</span>)</button>
         <button class="tab-btn" data-tab="blackout">部分贴黑 & 轮毂 (<span id="blackCount">0</span>)</button>
         <button class="tab-btn" data-tab="saved">方案对比 (<span id="savedCount">0</span>)</button>
       </div>
@@ -1079,7 +1079,7 @@
     <!-- Tab 1: Wrap Colors -->
     <div class="tab-panel active" id="tab-colors">
       <div class="filter-row">
-        <input class="search-input" id="colorSearch" type="text" placeholder="搜索颜色名/品牌风格，如：丁香紫、雾霾灰紫、枫叶黄、液态金属银、纳多灰..." />
+        <input class="search-input" id="colorSearch" type="text" placeholder="搜索颜色名/品牌风格，如：葵花黄、枫叶黄、丁香紫、雾霾灰紫、苍岭绿、北极灰..." />
         <select class="select-control" id="finishFilter">
           <option value="all">全部膜面质感</option>
           <option value="gloss">亮光 / PET 烤漆</option>
@@ -1192,7 +1192,7 @@ import { OrbitControls } from './vendor/three/controls/OrbitControls.js';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 
 /* ============================================================
-   1. 全量市面主流改色膜色库（215 色）
+   1. 全量市面主流改色膜色库（255 色）
    ============================================================ */
 const FINISH_LABELS = {
   gloss: '亮光PET',
@@ -1207,6 +1207,7 @@ const FINISH_LABELS = {
 const CATEGORIES = [
   { id: 'all', name: '全部' },
   { id: 'hot', name: '热门爆款' },
+  { id: 'glossHot', name: '亮面热门' },
   { id: 'oem', name: '极氪原厂' },
   { id: 'mono', name: '黑白灰银' },
   { id: 'purple', name: '紫粉系' },
@@ -1233,7 +1234,13 @@ const WRAP_COLORS = [
   { id: 'oem-yunmu-silver', name: '云幕银', hex: '#c8ccd2', finish: 'metallic', cat: 'oem', brand: '极氪原厂' },
   { id: 'oem-amber-yellow', name: '曙光黄', hex: '#e8b820', finish: 'gloss', cat: 'oem', brand: '极氪原厂' },
 
-  // 紫粉系 (30) — 含丁香紫、雾霾灰紫等爆款
+  // 紫粉系 (36) — 含丁香紫、雾霾灰紫及亮面爆款
+  { id: 'gloss-lilac', name: '高亮丁香紫', hex: '#b99ecc', finish: 'gloss', cat: 'purple', brand: 'AX PET', hot: true },
+  { id: 'gloss-haze-purple', name: '高亮雾霾灰紫', hex: '#7d7588', finish: 'gloss', cat: 'purple', brand: 'AX PET', hot: true },
+  { id: 'ultraviolet-pts', name: '保时捷紫外光紫', hex: '#4f2d7f', finish: 'gloss', cat: 'purple', brand: '保时捷PTS', hot: true },
+  { id: 'rubystone-pink', name: '保时捷星光玫粉', hex: '#b83b70', finish: 'gloss', cat: 'purple', brand: '保时捷PTS' },
+  { id: 'macaron-pink', name: '马卡龙甜粉', hex: '#f2aec4', finish: 'gloss', cat: 'purple', brand: 'CYS PET' },
+  { id: 'taro-gloss', name: '水晶香芋紫', hex: '#ad96cc', finish: 'gloss', cat: 'purple', brand: '漫彩 PET' },
   { id: 'lilac-purple', name: '丁香紫', hex: '#baa2cc', finish: 'ceramic', cat: 'purple', brand: 'AX/CYS 爆款', hot: true },
   { id: 'haze-gray-purple', name: '雾霾灰紫', hex: '#7b7385', finish: 'ceramic', cat: 'purple', brand: 'AX/CYS 爆款', hot: true },
   { id: 'capri-gray-purple', name: '卡普里灰紫', hex: '#6e687a', finish: 'metallic', cat: 'purple', brand: 'AX 爆款', hot: true },
@@ -1265,7 +1272,16 @@ const WRAP_COLORS = [
   { id: 'barbie-pink', name: '芭比粉', hex: '#e65a9d', finish: 'gloss', cat: 'purple', brand: '漫彩' },
   { id: 'electro-rose', name: '电光玫红', hex: '#b8256a', finish: 'satin', cat: 'purple', brand: 'CYS 电光' },
 
-  // 黄金色系 (22) — 含枫叶黄等爆款
+  // 黄金色系 (31) — 含葵花黄、枫叶黄、圣保罗黄等亮面爆款
+  { id: 'sunflower-yellow', name: '葵花黄', hex: '#f2be1a', finish: 'gloss', cat: 'yellow', brand: 'AX/CYS 爆款', hot: true },
+  { id: 'corn-yellow', name: '玉米黄', hex: '#f5cc38', finish: 'gloss', cat: 'yellow', brand: 'AX PET', hot: true },
+  { id: 'signal-yellow', name: '保时捷信号黄', hex: '#f7b500', finish: 'gloss', cat: 'yellow', brand: '保时捷PTS', hot: true },
+  { id: 'sao-paulo-yellow', name: '宝马圣保罗黄', hex: '#d8dc26', finish: 'gloss', cat: 'yellow', brand: '宝马M色', hot: true },
+  { id: 'giallo-orion', name: '兰博基尼耀眼黄', hex: '#f5be00', finish: 'gloss', cat: 'yellow', brand: '超跑亮黄' },
+  { id: 'speed-yellow', name: '竞速黄', hex: '#f4c300', finish: 'gloss', cat: 'yellow', brand: '保时捷PTS' },
+  { id: 'mango-yellow', name: '芒果奶黄', hex: '#f6b63c', finish: 'gloss', cat: 'yellow', brand: 'CYS PET' },
+  { id: 'cheese-yellow', name: '芝士奶酪黄', hex: '#f2da7c', finish: 'gloss', cat: 'yellow', brand: 'AX PET' },
+  { id: 'dandelion-yellow', name: '蒲公英黄', hex: '#edd145', finish: 'gloss', cat: 'yellow', brand: '漫彩 PET' },
   { id: 'maple-yellow', name: '枫叶黄', hex: '#d98e1e', finish: 'gloss', cat: 'yellow', brand: 'AX/CYS 爆款', hot: true },
   { id: 'maple-yellow-met', name: '液态金属枫叶黄', hex: '#cf8418', finish: 'metallic', cat: 'yellow', brand: 'AX 液态', hot: true },
   { id: 'cream-yellow', name: '奶油黄', hex: '#f2e2a4', finish: 'ceramic', cat: 'yellow', brand: 'AX 陶瓷', hot: true },
@@ -1289,7 +1305,11 @@ const WRAP_COLORS = [
   { id: 'matte-gold', name: '哑光沙漠金', hex: '#b5985a', finish: 'matte', cat: 'yellow', brand: '3M 2080' },
   { id: 'tungsten-gold', name: '电光钨钢金', hex: '#9e8856', finish: 'satin', cat: 'yellow', brand: '秃鹰' },
 
-  // 黑白灰银 (30)
+  // 黑白灰银 (34)
+  { id: 'arctic-gray', name: '保时捷北极灰', hex: '#6f7b87', finish: 'gloss', cat: 'mono', brand: '保时捷PTS', hot: true },
+  { id: 'slate-gray', name: '保时捷板岩灰', hex: '#4c5156', finish: 'gloss', cat: 'mono', brand: '保时捷PTS' },
+  { id: 'fashion-gray', name: '保时捷时尚灰', hex: '#9b9a94', finish: 'gloss', cat: 'mono', brand: '保时捷PTS' },
+  { id: 'ivory-white', name: '象牙奶白', hex: '#f2eee4', finish: 'gloss', cat: 'mono', brand: 'AX PET', hot: true },
   { id: 'liquid-silver', name: '液态金属银', hex: '#c7cdd6', finish: 'metallic', cat: 'mono', brand: 'AX/漫彩', hot: true },
   { id: 'gt-silver', name: '保时捷GT银', hex: '#adb4bd', finish: 'metallic', cat: 'mono', brand: 'AX PET', hot: true },
   { id: 'chalk-gray', name: '保时捷哑灰/粉笔灰', hex: '#c7c5be', finish: 'gloss', cat: 'mono', brand: '保时捷PTS', hot: true },
@@ -1321,7 +1341,15 @@ const WRAP_COLORS = [
   { id: 'carbon-black', name: '全车斜纹碳纤', hex: '#1f2228', finish: 'carbon', cat: 'mono', brand: '3M 碳纤' },
   { id: 'starlight-silver', name: '星际银', hex: '#d2d8e0', finish: 'metallic', cat: 'mono', brand: 'AX PET' },
 
-  // 绿色系 (28)
+  // 绿色系 (36)
+  { id: 'cangling-green', name: '苍岭绿', hex: '#4a6959', finish: 'gloss', cat: 'green', brand: 'AX/CYS 爆款', hot: true },
+  { id: 'crystal-khaki-green', name: '水晶卡其绿', hex: '#6a785c', finish: 'gloss', cat: 'green', brand: 'AX PET', hot: true },
+  { id: 'mint-green-pts', name: '保时捷薄荷绿', hex: '#6cc5a1', finish: 'gloss', cat: 'green', brand: '保时捷PTS', hot: true },
+  { id: 'signal-green', name: '保时捷信号绿', hex: '#2a8f46', finish: 'gloss', cat: 'green', brand: '保时捷PTS' },
+  { id: 'irish-green', name: '保时捷爱尔兰绿', hex: '#164f33', finish: 'gloss', cat: 'green', brand: '保时捷PTS' },
+  { id: 'acid-green', name: '保时捷青柠酸绿', hex: '#9ec928', finish: 'gloss', cat: 'green', brand: '保时捷PTS' },
+  { id: 'jade-bamboo', name: '玉竹青', hex: '#7aa38c', finish: 'gloss', cat: 'green', brand: 'CYS PET' },
+  { id: 'pistachio-gloss', name: '高亮开心果绿', hex: '#98b878', finish: 'gloss', cat: 'green', brand: '漫彩 PET' },
   { id: 'brg', name: '英国赛车绿', hex: '#183c2c', finish: 'metallic', cat: 'green', brand: 'AX PET', hot: true },
   { id: 'mamba-green', name: '保时捷曼巴绿', hex: '#2e6f40', finish: 'metallic', cat: 'green', brand: 'AX/CYS', hot: true },
   { id: 'olive-green', name: '橄榄绿', hex: '#556347', finish: 'metallic', cat: 'green', brand: '小米/AX', hot: true },
@@ -1351,7 +1379,14 @@ const WRAP_COLORS = [
   { id: 'tiffany-green', name: '蒂芙尼蓝绿', hex: '#5fc6be', finish: 'gloss', cat: 'green', brand: 'AX' },
   { id: 'glacier-mint', name: '冰川薄荷', hex: '#9ad2c7', finish: 'ceramic', cat: 'green', brand: 'CYS' },
 
-  // 蓝色系 (28)
+  // 蓝色系 (35)
+  { id: 'riviera-blue', name: '保时捷里维埃拉蓝', hex: '#198ec8', finish: 'gloss', cat: 'blue', brand: '保时捷PTS', hot: true },
+  { id: 'voodoo-blue', name: '保时捷巫毒蓝', hex: '#0d5eb5', finish: 'gloss', cat: 'blue', brand: '保时捷PTS', hot: true },
+  { id: 'mexico-blue', name: '保时捷墨西哥蓝', hex: '#0d88cf', finish: 'gloss', cat: 'blue', brand: '保时捷PTS' },
+  { id: 'meissen-blue', name: '保时捷迈森蓝', hex: '#74a6c2', finish: 'gloss', cat: 'blue', brand: '保时捷PTS' },
+  { id: 'china-blue', name: '中国瓷蓝', hex: '#5a87ad', finish: 'gloss', cat: 'blue', brand: 'AX PET' },
+  { id: 'clear-sky-blue', name: '晴空云蓝', hex: '#85bfe0', finish: 'gloss', cat: 'blue', brand: 'CYS PET' },
+  { id: 'laguna-seca', name: '宝马拉古纳塞卡蓝', hex: '#1d92b8', finish: 'gloss', cat: 'blue', brand: '宝马M色' },
   { id: 'sea-breeze-blue', name: '高亮海风蓝', hex: '#7eb2cc', finish: 'gloss', cat: 'blue', brand: 'AX 爆款', hot: true },
   { id: 'aqua-blue', name: '海湾蓝', hex: '#2695c4', finish: 'metallic', cat: 'blue', brand: '小米SU7色', hot: true },
   { id: 'miami-blue', name: '保时捷迈阿密蓝', hex: '#1aa6c7', finish: 'gloss', cat: 'blue', brand: 'AX PET' },
@@ -1381,7 +1416,12 @@ const WRAP_COLORS = [
   { id: 'aegean-blue', name: '爱琴海蓝', hex: '#2c779e', finish: 'metallic', cat: 'blue', brand: '艾利' },
   { id: 'lake-blue', name: '湖水蓝', hex: '#38a3b8', finish: 'gloss', cat: 'blue', brand: '3M' },
 
-  // 红橙色系 (24)
+  // 红橙色系 (29)
+  { id: 'guards-red', name: '保时捷卫红', hex: '#d41c1c', finish: 'gloss', cat: 'red', brand: '保时捷PTS', hot: true },
+  { id: 'gulf-orange', name: '海湾石油橙', hex: '#f25c19', finish: 'gloss', cat: 'red', brand: 'AX PET', hot: true },
+  { id: 'rosso-corsa', name: '法拉利赛道红', hex: '#cc0000', finish: 'gloss', cat: 'red', brand: '法拉利色' },
+  { id: 'pastel-orange', name: '保时捷奶油橘', hex: '#ee722c', finish: 'gloss', cat: 'red', brand: '保时捷PTS' },
+  { id: 'tomato-red', name: '番茄亮红', hex: '#dc3528', finish: 'gloss', cat: 'red', brand: 'CYS PET' },
   { id: 'dragon-blood', name: '液态金属龙血红', hex: '#7a1019', finish: 'metallic', cat: 'red', brand: 'AX 爆款', hot: true },
   { id: 'ruby-star', name: '保时捷星光宝石红', hex: '#9e2a5b', finish: 'gloss', cat: 'red', brand: '保时捷PTS', hot: true },
   { id: 'ferrari-red', name: '法拉利红', hex: '#c9181e', finish: 'gloss', cat: 'red', brand: 'AX PET' },
@@ -1407,7 +1447,8 @@ const WRAP_COLORS = [
   { id: 'coral-orange', name: '珊瑚橙', hex: '#ea6c52', finish: 'gloss', cat: 'red', brand: 'CYS' },
   { id: 'terracotta', name: '陶土橘棕', hex: '#b85438', finish: 'ceramic', cat: 'red', brand: '漫彩' },
 
-  // 棕米奶茶 (19)
+  // 棕米奶茶 (20)
+  { id: 'milk-tea-gloss', name: '高亮琥珀奶茶', hex: '#c9b296', finish: 'gloss', cat: 'brown', brand: 'CYS PET' },
   { id: 'apricot-gray', name: '陶瓷杏子灰', hex: '#cfc6b8', finish: 'ceramic', cat: 'brown', brand: 'AX 爆款', hot: true },
   { id: 'khaki-milan', name: '卡其米兰', hex: '#b5a288', finish: 'gloss', cat: 'brown', brand: 'AX 热门' },
   { id: 'ceramic-milktea', name: '陶瓷奶茶', hex: '#d1bfa7', finish: 'ceramic', cat: 'brown', brand: 'AX 陶瓷' },
@@ -3446,7 +3487,7 @@ function updateHUD() {
 const catBar = document.getElementById('catBar');
 function renderCategories() {
   catBar.innerHTML = CATEGORIES.map(c => {
-    const count = c.id === 'all' ? WRAP_COLORS.length : (c.id === 'hot' ? WRAP_COLORS.filter(x => x.hot).length : WRAP_COLORS.filter(x => x.cat === c.id).length);
+    const count = c.id === 'all' ? WRAP_COLORS.length : (c.id === 'hot' ? WRAP_COLORS.filter(x => x.hot).length : (c.id === 'glossHot' ? WRAP_COLORS.filter(x => x.finish === 'gloss').length : WRAP_COLORS.filter(x => x.cat === c.id).length));
     return `<button class="cat-chip ${state.activeCat === c.id ? 'active' : ''}" data-cat="${c.id}">${c.name} (${count})</button>`;
   }).join('');
 }
@@ -3457,7 +3498,8 @@ function renderColors() {
   const q = state.searchQuery.trim().toLowerCase();
   const list = WRAP_COLORS.filter(c => {
     if (state.activeCat === 'hot' && !c.hot) return false;
-    else if (state.activeCat !== 'all' && state.activeCat !== 'hot' && c.cat !== state.activeCat) return false;
+    else if (state.activeCat === 'glossHot' && c.finish !== 'gloss') return false;
+    else if (state.activeCat !== 'all' && state.activeCat !== 'hot' && state.activeCat !== 'glossHot' && c.cat !== state.activeCat) return false;
     if (state.finishFilter !== 'all' && c.finish !== state.finishFilter) return false;
     if (q && !(c.name.toLowerCase().includes(q) || c.brand.toLowerCase().includes(q) || (FINISH_LABELS[c.finish] || '').toLowerCase().includes(q))) {
       return false;
@@ -3465,6 +3507,9 @@ function renderColors() {
     return true;
   });
 
+  if (state.activeCat === 'glossHot') {
+    list.sort((a, b) => (b.hot ? 1 : 0) - (a.hot ? 1 : 0));
+  }
   if (list.length === 0) {
     colorGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">没有找到匹配的改色膜颜色，试试换个关键词或筛选条件</div>`;
     return;

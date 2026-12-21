@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zeekr001-wrap-studio-v3';
+const CACHE_NAME = 'zeekr001-wrap-studio-v4';
 const PRECACHE_URLS = [
   './',
   './index.html',
